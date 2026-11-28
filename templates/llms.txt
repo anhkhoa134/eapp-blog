@@ -1,0 +1,22 @@
+{% autoescape off %}# eApp Blog
+
+> eApp Blog ({{ request.scheme }}://{{ request.get_host }}/) là blog của eApp.vn: tin tức, thủ thuật công nghệ, mẹo mua sắm, hướng dẫn sử dụng thiết bị và kinh nghiệm bán hàng, quản lý cửa hàng.
+
+Liên hệ: admin@eapp.vn.
+
+## Sản phẩm của eApp.vn
+
+- [Phần mềm bán hàng POS, F&B (E-App)](https://eapp.vn/app/)
+- [eApp POS](https://pos.eapp.vn/): bán hàng cho cửa hàng bán lẻ
+- [eApp FnB](https://fnb.eapp.vn/): quản lý nhà hàng, quán cafe
+- [Bảng giá](https://eapp.vn/price/)
+- [Thông tin chung về eApp.vn](https://eapp.vn/llms.txt)
+
+## Chủ đề
+{% for subject in llms_subjects %}
+- [{{ subject.title }}]({{ request.scheme }}://{{ request.get_host }}{% url 'post:subject' subject.slug %}){% endfor %}
+
+## Bài viết mới
+{% for post in llms_posts %}
+- [{{ post.title }}]({{ request.scheme }}://{{ request.get_host }}{{ post.get_absolute_url }}){% if post.description %}: {{ post.description|striptags|truncatechars:150 }}{% endif %}{% endfor %}
+{% endautoescape %}
