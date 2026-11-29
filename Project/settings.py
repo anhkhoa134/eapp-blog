@@ -436,6 +436,11 @@ CORS_ALLOW_CREDENTIALS = True # Cho phép các yêu cầu cross-origin bao gồm
 SECURE_CONTENT_TYPE_NOSNIFF = True # Ngăn chặn trình duyệt đoán loại nội dung, buộc nó tuân theo loại nội dung đã khai báo
 X_FRAME_OPTIONS = 'DENY' # Bảo vệ chống lại clickjacking bằng cách ngăn chặn trang web được nhúng trong một khung
 
+# SEO-04 (báo cáo 20/11/2026): sau reverse proxy (Coolify/Traefik) Django chỉ biết request là HTTPS qua X-Forwarded-Proto.
+# Thiếu dòng này thì request.scheme = "http" nên canonical, og:url, robots.txt và sitemap ra http://.
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
 SECURE_SSL_REDIRECT = False # Chuyển hướng HTTP sang HTTPS để đảm bảo giao tiếp an toàn (SECURE_SSL_REDIRECT = True)
 
 SESSION_COOKIE_SECURE = True # Đảm bảo rằng cookies phiên chỉ được gửi qua HTTPS

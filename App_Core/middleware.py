@@ -101,7 +101,7 @@ def PageViewMiddleware(get_response):
         
         # Loại trừ các file hợp lệ
         allowed_files = [
-            'robots.txt', 'sitemap.xml', 'favicon.ico',
+            'robots.txt', 'llms.txt', 'sitemap.xml', 'favicon.ico',
             '.well-known/appspecific/com.chrome.devtools.json',
             'admin-guide'
         ]
@@ -176,7 +176,7 @@ class SecurityMiddleware:
         
         # Loại trừ các file hợp lệ
         allowed_files = [
-            'robots.txt', 'sitemap.xml', 'favicon.ico',
+            'robots.txt', 'llms.txt', 'sitemap.xml', 'favicon.ico',
             '.well-known/appspecific/com.chrome.devtools.json',
             'admin-guide',
             'static/quanly/products.zip',  # File mẫu ZIP cho import sản phẩm

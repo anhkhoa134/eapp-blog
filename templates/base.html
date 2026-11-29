@@ -5,7 +5,7 @@
 <html lang="vi">
 
 <head>
-    <!-- Google tag (gtag.js): khoa.eapp@gmail.com -->
+    <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-PZX5MFX59E"></script>
     <script>
     window.dataLayer = window.dataLayer || [];
@@ -20,7 +20,8 @@
     <meta name="author" content="eApp Blog">
     <meta name="copyright" content="eApp Blog">
     <meta property="og:locale" content="vi_VN">
-    <title>{% block title %}{% endblock title %} | eapp.vn - eApp Blog tin tức & thủ thuật công nghệ</title>
+    {# SEO-06: hậu tố cũ dài 51 ký tự làm title vượt 60 ký tự. #}
+    <title>{% block title %}{% endblock title %}{% block title_suffix %} | eApp Blog{% endblock title_suffix %}</title>
     <link rel="icon" href="{% static 'canhan/img/logo-eapp/favicon-eapp.ico' %}" type="image/x-icon">
     {% block meta %}{% endblock meta %}
     {# Canonical bỏ query string để trang phân trang/lọc (?page=, ?keyword=) không sinh URL trùng lặp #}
@@ -259,7 +260,7 @@
     <footer class="site-footer">
         <div class="container pt-5 pb-4">
             <div class="row gy-4">
-                <div class="col-lg-4 col-md-6">
+                <div class="col-lg-3 col-md-6">
                     <a href="{% url 'core:home' %}" class="site-logo mb-3">
                         <img src="{% static 'canhan/img/logo-eapp/eapp.webp' %}" alt="eApp Blog" width="42" height="42" loading="lazy">
                         <span class="logo-text text-white"><span>eApp</span> Blog</span>
@@ -274,7 +275,16 @@
                     <a class="footer-link" href="{% url 'post:post_all' %}">Bài Viết</a>
                     <a class="footer-link" href="{% url 'core:contact' %}">Liên Hệ</a>
                 </div>
-                <div class="col-lg-3 col-md-6 col-6">
+                {# SEO-10: liên kết từ blog về sản phẩm và bảng giá trên eapp.vn. #}
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h5 class="footer-heading">Sản Phẩm eApp</h5>
+                    <a class="footer-link" href="https://eapp.vn/app/">Phần mềm bán hàng POS, F&amp;B</a>
+                    <a class="footer-link" href="https://pos.eapp.vn/">eApp POS</a>
+                    <a class="footer-link" href="https://fnb.eapp.vn/">eApp FnB (quán ăn, cafe)</a>
+                    <a class="footer-link" href="https://eapp.vn/web/">Thiết kế website</a>
+                    <a class="footer-link" href="https://eapp.vn/price/">Bảng giá</a>
+                </div>
+                <div class="col-lg-2 col-md-6 col-6">
                     <h5 class="footer-heading">Chủ Đề Nổi Bật</h5>
                     {% for subject in subjects %}
                         <a class="footer-link" href="{% url 'post:subject' subject.slug %}">{{ subject.title }}</a>

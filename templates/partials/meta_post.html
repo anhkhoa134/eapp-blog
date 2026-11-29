@@ -1,7 +1,7 @@
 {% load static %}
 {# get_thumbnail đã tự fallback về ảnh placeholder nên og:image/twitter:image luôn có giá trị #}
 <!-- SEO Meta Tags -->
-<meta name="description" content="{% if post.description %}{{ post.description|striptags|truncatechars:160 }}{% else %}{{ post.title }} - Tin tức từ eApp Blog.{% endif %}">
+<meta name="description" content="{% if post.description %}{{ post.description|striptags|truncatechars:155 }}{% else %}{{ post.title }} - Tin tức từ eApp Blog.{% endif %}">
 <meta name="keywords" content="{% if post.subject %}{{ post.subject.title }}, {% endif %}{% if post.subsubject %}{{ post.subsubject.title }}, {% endif %}{{ post.title }}, eApp Blog, tin tức công nghệ">
 <meta name="author" content="{{ post.author|default:'eApp Blog' }}">
 <meta name="robots" content="index, follow">
@@ -9,7 +9,7 @@
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="article">
 <meta property="og:title" content="{{ post.title }} | eApp Blog">
-<meta property="og:description" content="{{ post.description|striptags|truncatechars:160 }}">
+<meta property="og:description" content="{{ post.description|striptags|truncatechars:155 }}">
 <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
 <meta property="og:site_name" content="eApp Blog">
 <meta property="og:locale" content="vi_VN">
@@ -23,7 +23,7 @@
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ post.title }} | eApp Blog">
-<meta name="twitter:description" content="{{ post.description|striptags|truncatechars:160 }}">
+<meta name="twitter:description" content="{{ post.description|striptags|truncatechars:155 }}">
 <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{{ post.get_thumbnail }}">
 
 <!-- Article Structured Data -->
@@ -32,7 +32,7 @@
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "{{ post.title|escapejs }}",
-  "description": "{{ post.description|striptags|truncatechars:160|escapejs }}",
+  "description": "{{ post.description|striptags|truncatechars:155|escapejs }}",
   "image": "{{ request.scheme }}://{{ request.get_host }}{{ post.get_thumbnail }}",
   "author": {
     "@type": "{% if post.author %}Person{% else %}Organization{% endif %}",
@@ -41,7 +41,8 @@
   "publisher": {
     "@type": "Organization",
     "name": "eApp Blog",
-    "url": "{{ request.scheme }}://{{ request.get_host }}"
+    "url": "{{ request.scheme }}://{{ request.get_host }}",
+    "parentOrganization": {"@type": "Organization", "name": "eApp.vn", "url": "https://eapp.vn/"}
   },
   "articleSection": "{% if post.subject %}{{ post.subject.title|escapejs }}{% endif %}",
   "datePublished": "{{ post.created_at|date:'c' }}",
@@ -50,5 +51,20 @@
     "@type": "WebPage",
     "@id": "{{ request.scheme }}://{{ request.get_host }}{{ request.path }}"
   }
+}
+</script>
+
+{# AEO-02: BreadcrumbList khớp với breadcrumb hiển thị trên trang bài viết. #}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Trang Chủ", "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'core:home' %}"},
+    {"@type": "ListItem", "position": 2, "name": "Tất Cả Bài Viết", "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'post:post_all' %}"}{% if post.subject %},
+    {"@type": "ListItem", "position": 3, "name": "{{ post.subject.title|escapejs }}", "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'post:subject' post.subject.slug %}"}{% endif %}{% if post.subject and post.subsubject %},
+    {"@type": "ListItem", "position": 4, "name": "{{ post.subsubject.title|escapejs }}", "item": "{{ request.scheme }}://{{ request.get_host }}{{ post.subsubject.get_absolute_url }}"}{% endif %},
+    {"@type": "ListItem", "position": {% if post.subject and post.subsubject %}5{% elif post.subject %}4{% else %}3{% endif %}, "name": "{{ post.title|escapejs }}"}
+  ]
 }
 </script>

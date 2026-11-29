@@ -4,6 +4,7 @@ from . import settings
 from django.conf.urls.static import static
 from django.views.generic.base import TemplateView
 from django.contrib.sitemaps.views import sitemap
+from App_Core import views as core_views
 from App_Core.sitemap import StaticViewSitemap, PostSitemap, SubjectSitemap, SubSubjectSitemap
 
 # Sitemap Product/Category tạm bỏ — site hiện chỉ dùng Post, sẽ tính sau
@@ -17,6 +18,7 @@ sitemaps = {
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("robots.txt", TemplateView.as_view(template_name="robots.txt", content_type="text/plain"),),
+    path("llms.txt", core_views.llms_txt, name="llms_txt"),  # GEO-02
     
     path('', include('App_Core.urls', namespace='core')),
     path('', include('App_Account.urls', namespace='account')),

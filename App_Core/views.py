@@ -183,3 +183,12 @@ def contact_modal(request):
     else:
         form = ContactForm()
     return render(request, 'partials/contact_modal.html', {'form': form})
+
+
+def llms_txt(request):
+    """GEO-02 (báo cáo 20/11/2026): /llms.txt giới thiệu blog, chủ đề và bài mới cho công cụ AI."""
+    subjects = Subject.objects.all().order_by('title')
+    posts = (Post.objects.filter(subject__isnull=False)
+             .select_related('subject').order_by('-display_at')[:30])
+    return render(request, 'llms.txt', {'llms_subjects': subjects, 'llms_posts': posts},
+                  content_type='text/plain; charset=utf-8')
