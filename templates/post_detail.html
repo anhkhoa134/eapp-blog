@@ -27,6 +27,7 @@
             <div class="article-card">
                 <h1 class="article-card__title">{{ post.title }}</h1>
                 <div class="article-card__meta">
+                    <span><i class="bi bi-person me-1"></i>{{ post.author_name }}</span>
                     <span><i class="bi bi-calendar3 me-1"></i>{{ post.created_at|date:'d-m-Y' }}</span>
                     {% if post.subject %}<span><i class="bi bi-bookmark me-1"></i>{{ post.subject.title }}</span>{% endif %}
                     {% if post.subsubject %}<span><i class="bi bi-tag me-1"></i>{{ post.subsubject.title }}</span>{% endif %}
@@ -38,6 +39,18 @@
                         {{ post.postcontent.content|safe }}
                     </div>
                 </div>
+
+                {# SEO-12: hộp tác giả cuối bài. Bài đứng tên thương hiệu thì giới thiệu eApp.vn. #}
+                {% if post.author_is_brand %}
+                <aside class="article-author" aria-label="Tác giả">
+                    <img src="{% static 'canhan/img/logo-eapp/eapp.webp' %}" alt="" width="56" height="56" class="article-author__logo" loading="lazy">
+                    <div>
+                        <div class="article-author__name">{{ blog_author.name }}</div>
+                        <p class="article-author__bio">{{ blog_author.bio }}</p>
+                        <a href="{{ blog_author.url }}" class="article-author__link" rel="noopener">Tìm hiểu thêm về eApp.vn <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                </aside>
+                {% endif %}
             </div>
 
             <nav class="d-flex justify-content-between gap-2 mt-4" aria-label="Pagination">

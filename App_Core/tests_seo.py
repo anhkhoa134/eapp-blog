@@ -63,3 +63,32 @@ class BlogSeoTests(TestCase):
         body = resp.content.decode()
         self.assertIn(self.post.title, body)
         self.assertIn('https://eapp.vn/app/', body)
+
+
+@override_settings(STORAGES=PLAIN_STORAGES)
+class BlogAuthorTests(TestCase):
+    """SEO-12: bài viết đứng tên thương hiệu "Đội ngũ eApp.vn", có hộp tác giả và JSON-LD Organization."""
+
+    def setUp(self):
+        self.subject = Subject.objects.create(title='Hướng dẫn')
+
+    def _article_ld(self, post):
+        content = self.client.get(post.get_absolute_url()).content.decode()
+        article = next(b for b in _json_ld(content) if b.get('@type') == 'Article')
+        return content, article
+
+    def test_blank_or_legacy_author_shows_brand(self):
+        for value in ('', 'eApp Blog'):
+            post = Post.objects.create(title=f'Bài {value or "trống"}', subject=self.subject, author=value)
+            content, article = self._article_ld(post)
+            self.assertEqual(article['author']['@type'], 'Organization')
+            self.assertEqual(article['author']['name'], 'Đội ngũ eApp.vn')
+            self.assertEqual(article['author']['url'], 'https://eapp.vn/')
+            self.assertIn('<meta name="author" content="Đội ngũ eApp.vn">', content)
+            self.assertIn('class="article-author"', content)
+
+    def test_named_author_stays_person(self):
+        post = Post.objects.create(title='Bài có tên người', subject=self.subject, author='Nguyễn Văn A')
+        content, article = self._article_ld(post)
+        self.assertEqual(article['author'], {'@type': 'Person', 'name': 'Nguyễn Văn A'})
+        self.assertNotIn('class="article-author"', content)
