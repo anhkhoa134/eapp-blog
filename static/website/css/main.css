@@ -3097,3 +3097,37 @@ input[type="number"] {
 		padding: 12px;
 	}
 }
+
+/* SEO-12: hộp tác giả cuối bài viết */
+.article-author {
+	display: flex;
+	gap: 16px;
+	align-items: flex-start;
+	margin-top: 28px;
+	padding: 18px;
+	border-radius: 14px;
+	background: #f8fafc;
+	border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.article-author__logo {
+	flex: 0 0 auto;
+	border-radius: 12px;
+	background: #fff;
+}
+
+.article-author__name {
+	font-weight: 700;
+	margin-bottom: 4px;
+}
+
+.article-author__bio {
+	margin: 0 0 6px;
+	color: var(--pt-muted);
+	font-size: 0.92rem;
+}
+
+.article-author__link {
+	font-size: 0.9rem;
+	font-weight: 600;
+}

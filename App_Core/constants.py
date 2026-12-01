@@ -57,3 +57,17 @@ product_icon_url = static_lazy('canhan/img/icon/3d-product-icon.webp')
 subject_icon_url = static_lazy('canhan/img/icon/3d-subject-icon.webp')
 subsubject_icon_url = static_lazy('canhan/img/icon/3d-subsubject-icon.webp')
 post_icon_url = static_lazy('canhan/img/icon/3d-post-icon.webp')
+
+
+############# Tác giả bài viết (SEO-12, báo cáo SEO 20/11/2026) #############
+# Bài viết đứng tên thương hiệu thay vì một cá nhân. Nếu một bài nhập tên người ở ô "author" trong admin
+# thì bài đó hiện tên người (schema Person); để trống hoặc "eApp Blog" thì hiện thương hiệu (schema Organization).
+BLOG_AUTHOR_NAME = 'Đội ngũ eApp.vn'
+BLOG_AUTHOR_URL = 'https://eapp.vn/'
+BLOG_AUTHOR_BIO = (
+    'Đội ngũ eApp.vn làm ra các phần mềm eApp POS cho cửa hàng bán lẻ, eApp FnB cho quán cafe, nhà hàng '
+    'và eApp PM để quản lý công việc. Bài viết trên blog hướng dẫn dùng các ứng dụng này và chia sẻ cách '
+    'vận hành cửa hàng, quán ăn cho chủ kinh doanh nhỏ.'
+)
+# Tên cũ từng được ghi vào ô author; coi như tác giả thương hiệu.
+BLOG_AUTHOR_BRAND_ALIASES = ('', 'eapp blog', 'eapp.vn', 'eapp', 'đội ngũ eapp.vn')

@@ -1,5 +1,6 @@
 import logging
 
+from App_Core.constants import BLOG_AUTHOR_BIO, BLOG_AUTHOR_NAME, BLOG_AUTHOR_URL
 from App_Core.forms import ContactForm
 from App_Account.models import Profile
 from App_Core.models import Contact
@@ -52,4 +53,6 @@ def cart(request):
         'unread_contacts_count': unread_contacts_count,
         'new_orders_count': new_orders_count,
         'commerce_config': commerce_config,
+        # SEO-12: thông tin tác giả thương hiệu cho byline, hộp tác giả và JSON-LD bài viết
+        'blog_author': {'name': BLOG_AUTHOR_NAME, 'url': BLOG_AUTHOR_URL, 'bio': BLOG_AUTHOR_BIO},
     }
