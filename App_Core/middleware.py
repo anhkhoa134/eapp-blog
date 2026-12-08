@@ -130,6 +130,36 @@ def PageViewMiddleware(get_response):
 
     return middleware
 
+
+# Công cụ tấn công / vulnerability scanner — denylist hẹp theo substring UA.
+# Không gồm bot/crawler/curl/wget/python-requests (cần cho SEO và agent tự động).
+ATTACK_USER_AGENT_SUBSTRINGS = (
+    'sqlmap',
+    'nikto',
+    'nmap',
+    'masscan',
+    'zaproxy',
+    'owasp zap',
+    'burpsuite',
+    'burp suite',
+    'dirbuster',
+    'gobuster',
+    'wfuzz',
+    'nuclei',
+    'acunetix',
+    'nessus',
+    'openvas',
+    'havij',
+)
+
+
+def _is_attack_user_agent(user_agent: str) -> bool:
+    ua = (user_agent or '').lower()
+    if not ua:
+        return False
+    return any(token in ua for token in ATTACK_USER_AGENT_SUBSTRINGS)
+
+
 # Middleware bảo mật để chặn các truy cập đáng ngờ
 class SecurityMiddleware:
     def __init__(self, get_response):
@@ -197,19 +227,15 @@ class SecurityMiddleware:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound()
         
-        # Kiểm tra User-Agent đáng ngờ
-        suspicious_user_agents = [
-            'sqlmap', 'nikto', 'nmap', 'masscan', 'zap', 'burp',
-            'wget', 'curl', 'python-requests', 'bot', 'crawler',
-            'scanner', 'exploit', 'hack'
-        ]
-        
-        if any(ua in user_agent for ua in suspicious_user_agents):
+        # Chỉ chặn công cụ tấn công / scanner.
+        # Không chặn SEO crawler (Googlebot, bingbot...), AI crawler, curl/wget/python-requests
+        # vì substring "bot"/"crawler" từng 403 cả bot tìm kiếm và làm hại SEO.
+        if _is_attack_user_agent(user_agent):
             import logging
             logger = logging.getLogger('App_Core')
-            logger.warning(f"Blocked suspicious User-Agent: {user_agent} from IP: {request.META.get('REMOTE_ADDR', '')}")
-            
-            from django.http import HttpResponseForbidden
+            logger.warning(
+                f"Blocked attack User-Agent: {user_agent} from IP: {request.META.get('REMOTE_ADDR', '')}"
+            )
             return HttpResponseForbidden()
 
         response = self.get_response(request)
