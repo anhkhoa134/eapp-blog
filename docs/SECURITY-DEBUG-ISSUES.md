@@ -52,7 +52,9 @@ MIDDLEWARE = [
 ]
 ```
 
-`App_Core.middleware.SecurityMiddleware` chặn path và user-agent đáng ngờ, sau đó trả về 404 hoặc 403. Nhóm pattern đang chặn gồm PHP/WordPress probe, admin panel, `.env`, backup/log, SQL/database, Git/IDE, credential, SSH key và các extension script/executable.
+`App_Core.middleware.SecurityMiddleware` chặn path đáng ngờ (404) và User-Agent công cụ tấn công (403). Path bị chặn gồm PHP/WordPress probe, admin panel, `.env`, backup/log, SQL/database, Git/IDE, credential, SSH key và các extension script/executable.
+
+User-Agent chỉ chặn scanner/exploit tool (sqlmap, nikto, nmap, nuclei, burpsuite...). **Không** chặn SEO crawler (Googlebot, bingbot, Applebot...), AI crawler, hay agent tự động (`curl`, `wget`, `python-requests`) — denylist cũ dùng substring `bot`/`crawler` từng trả 403 cho bot tìm kiếm và làm hại SEO.
 
 Các ngoại lệ đang được cho phép:
 
