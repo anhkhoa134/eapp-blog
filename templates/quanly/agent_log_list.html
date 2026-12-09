@@ -1,0 +1,85 @@
+{% load i18n %}
+<div id="agent-log-container">
+    <div class="col-12 filter-card mb-3">
+        <form hx-get="{% url 'quanly:agent_log_list' %}" hx-target="#agent-log-container" hx-swap="outerHTML">
+            <div class="row g-2 align-items-center">
+                <div class="col-6 col-md-3">
+                    <select name="agent" class="form-select form-select-sm" aria-label="{% translate 'Agent' %}">
+                        <option value="">{% translate "Tất cả agent" %}</option>
+                        {% for name in agents %}
+                            <option value="{{ name }}" {% if filters.agent == name %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <select name="object_type" class="form-select form-select-sm" aria-label="{% translate 'Đối tượng' %}">
+                        <option value="">{% translate "Mọi đối tượng" %}</option>
+                        {% for t in object_types %}
+                            <option value="{{ t }}" {% if filters.object_type == t %}selected{% endif %}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="form-check mb-0">
+                        <input class="form-check-input" type="checkbox" name="errors" value="1" id="log-errors" {% if filters.errors %}checked{% endif %}>
+                        <label class="form-check-label small" for="log-errors">{% translate "Chỉ request lỗi" %}</label>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 d-flex justify-content-end gap-2">
+                    <input type="submit" value="{% translate 'Lọc' %}" class="btn btn-primary btn-sm px-3">
+                    <a role="button" class="btn btn-secondary btn-sm px-3"
+                       hx-get="{% url 'quanly:agent_log_list' %}" hx-target="#agent-log-container" hx-swap="outerHTML">{% translate "Hủy" %}</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-12">
+        <div class="card recent-sales overflow-auto">
+            <div class="card-body">
+                <h5 class="card-title pb-0">{% translate "Nhật ký API" %}</h5>
+                <p class="text-muted small">{% translate "Mọi request ghi qua API (tạo, sửa, xuất bản…), mới nhất trước." %}</p>
+                {% if page_obj.object_list %}
+                <div class="table-responsive">
+                    <table class="table table-borderless table-hover align-middle small">
+                        <thead>
+                            <tr>
+                                <th>{% translate "Thời gian" %}</th>
+                                <th>{% translate "Agent" %}</th>
+                                <th>{% translate "Request" %}</th>
+                                <th>{% translate "Đối tượng" %}</th>
+                                <th class="text-center">{% translate "Kết quả" %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in page_obj %}
+                            <tr>
+                                <td class="text-nowrap">{{ log.created_at|date:"H:i:s d-m-Y" }}</td>
+                                <td>{{ log.username|default:"—" }}</td>
+                                <td><span class="badge bg-light text-dark border">{{ log.method }}</span> <code>{{ log.path }}</code></td>
+                                <td>
+                                    {% if log.link %}
+                                        <a href="{{ log.link.1 }}" target="_blank" rel="noopener">{{ log.link.0|truncatechars:40 }}</a>
+                                    {% elif log.object_type %}
+                                        <span class="text-muted">{{ log.object_type }} #{{ log.object_id }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge {% if log.status_code < 300 %}bg-success{% elif log.status_code < 500 %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ log.status_code }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">{% translate "Chưa có request nào khớp bộ lọc." %}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        {% include 'quanly/pagination.html' %}
+    {% endif %}
+</div>

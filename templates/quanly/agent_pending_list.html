@@ -1,0 +1,57 @@
+{% load i18n %}
+<div id="agent-pending-container">
+    {% include 'quanly/partials/agent_pending_badge.html' with count=items|length oob=True %}
+    <div class="col-12">
+        <div class="card recent-sales overflow-auto">
+            <div class="card-body">
+                <h5 class="card-title pb-0">{% translate "Chờ duyệt" %}</h5>
+                <p class="text-muted small">{% translate "Bản nháp agent đã tạo hoặc sửa qua API. Xem trước, sửa nếu cần, rồi xuất bản." %}</p>
+
+                {% if items %}
+                <div class="table-responsive">
+                    <table class="table table-borderless table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>{% translate "Loại" %}</th>
+                                <th>{% translate "Tiêu đề" %}</th>
+                                <th>{% translate "Agent" %}</th>
+                                <th>{% translate "Lần sửa cuối" %}</th>
+                                <th class="text-end">{% translate "Thao tác" %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr id="pending-{{ item.kind }}-{{ item.obj.id }}">
+                                <td>
+                                    <span class="badge bg-info-subtle text-info-emphasis"><i class="bi bi-file-earmark"></i> {% translate "Bài viết" %}</span>
+                                </td>
+                                <td>
+                                    <b>{{ item.title }}</b>
+                                    {% if item.group %}<div class="small text-muted">{{ item.group }}</div>{% endif %}
+                                </td>
+                                <td>{{ item.agent|default:"—" }}</td>
+                                <td class="small">{{ item.touched_at|date:"H:i d-m-Y" }}</td>
+                                <td class="text-end text-nowrap">
+                                    <a class="btn btn-sm btn-outline-secondary" href="{{ item.preview_url }}" target="_blank" rel="noopener">
+                                        <i class="bi bi-eye"></i> {% translate "Xem trước" %}
+                                    </a>
+                                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'quanly:edit_content' item.obj.id %}">
+                                        <i class="bi bi-pencil-square"></i> {% translate "Sửa nội dung" %}
+                                    </a>
+                                    <a role="button" class="btn btn-sm btn-success"
+                                       hx-get="{% url 'quanly:agent_publish' item.kind item.obj.id %}" hx-target="#dialog">
+                                        <i class="bi bi-send-check"></i> {% translate "Xuất bản" %}
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">{% translate "Không có bản nháp nào của agent đang chờ duyệt." %}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>

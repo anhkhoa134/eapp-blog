@@ -1,0 +1,4 @@
+# Chỉ cho MCP server (không phải requirements của Django).
+mcp==2.3.0
+httpx==0.29.0
+pydantic==2.14.4

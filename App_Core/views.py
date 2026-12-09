@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
+from django.db.models import Prefetch
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -64,10 +65,14 @@ def home(request):
     try:
         # prefetch subcategories vì nav trong base.html duyệt category.subcategories
         categories = Category.objects.prefetch_related('subcategories')
-        subjects = Subject.objects.prefetch_related('posts').order_by('id')
+        # Chỉ bài đã xuất bản và tới giờ đăng (nháp/hẹn giờ không hiện ở trang chủ)
+        published_posts = Post.objects.published()
+        subjects = Subject.objects.prefetch_related(
+            Prefetch('posts', queryset=published_posts.order_by('-published_at', '-id')),
+        ).order_by('id')
 
-        posts = Post.objects.select_related('subject', 'subsubject').order_by('-display_at')
-        posts_featured = Post.objects.filter(featured=True).select_related('subject').order_by('-display_at')
+        posts = published_posts.select_related('subject', 'subsubject').order_by('-published_at', '-id')
+        posts_featured = published_posts.filter(featured=True).select_related('subject').order_by('-published_at', '-id')
 
         # Hero trang chủ blog: ưu tiên bài featured, thiếu thì bù bài mới nhất
         hero_posts = list(posts_featured[:3])
@@ -188,7 +193,7 @@ def contact_modal(request):
 def llms_txt(request):
     """GEO-02 (báo cáo 20/11/2026): /llms.txt giới thiệu blog, chủ đề và bài mới cho công cụ AI."""
     subjects = Subject.objects.all().order_by('title')
-    posts = (Post.objects.filter(subject__isnull=False)
-             .select_related('subject').order_by('-display_at')[:30])
+    posts = (Post.objects.published().filter(subject__isnull=False)
+             .select_related('subject').order_by('-published_at')[:30])
     return render(request, 'llms.txt', {'llms_subjects': subjects, 'llms_posts': posts},
                   content_type='text/plain; charset=utf-8')

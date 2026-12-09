@@ -1,0 +1,14 @@
+{% load i18n %}
+{# Nút chọn trạng thái Nháp / Xuất bản (segmented, Bootstrap btn-check). Dùng: include với field=form.status #}
+<div>
+    <span class="form-label d-block">{{ field.label }}</span>
+    <div class="btn-group w-100 publish-status-toggle" role="radiogroup" aria-label="{{ field.label }}">
+        {% for radio in field %}
+            {{ radio.tag }}
+            <label class="btn btn-sm {% if radio.data.value == 'draft' %}btn-outline-secondary{% else %}btn-outline-success{% endif %}" for="{{ radio.id_for_label }}">
+                {% if radio.data.value == 'draft' %}<i class="bi bi-pencil-square me-1"></i>{% else %}<i class="bi bi-globe2 me-1"></i>{% endif %}{{ radio.choice_label }}
+            </label>
+        {% endfor %}
+    </div>
+    {{ field.errors }}
+</div>

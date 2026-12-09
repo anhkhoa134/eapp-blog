@@ -7,9 +7,12 @@ from django.db import models
 from django.db.models.signals import post_delete, post_save, pre_delete
 from django.dispatch import receiver
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.html import mark_safe
 from django_ckeditor_5.fields import CKEditor5Field
 
+from App_Core.html_sanitize import sanitize_rich_html
+from App_Core.publishing import PublishStatus, can_preview_unpublished
 from App_Core.constants import (
     default_thumbnail_url,
     post_icon_url,
@@ -19,7 +22,6 @@ from App_Core.constants import (
 from App_Core.model_utils import (
     compress_image,
     create_slug,
-    get_default_datetime,
     user_directory_path_post,
     user_directory_path_postphoto,
     user_directory_path_subject,
@@ -149,7 +151,19 @@ def subsubject_pre_delete(sender, instance, **kwargs):
     if instance.image:
         instance.image.delete(save=False)
         
+class PostQuerySet(models.QuerySet):
+    def published(self):
+        """Bài khách được xem: đã xuất bản và tới giờ đăng (published_at <= now)."""
+        return self.filter(status=PublishStatus.PUBLISHED, published_at__lte=timezone.now())
+
+    def visible_to(self, user):
+        """Quản lý thấy mọi bài (xem trước nháp/hẹn giờ), khách chỉ thấy bài đã đăng."""
+        return self if can_preview_unpublished(user) else self.published()
+
+
 class Post(models.Model):
+    Status = PublishStatus
+
     # user = models.ForeignKey(User, blank=True, null=True, related_name='posts', on_delete=models.CASCADE)
     subject = models.ForeignKey(Subject, blank=True, null=True, related_name='posts', on_delete=models.SET_NULL)
     subsubject = models.ForeignKey(SubSubject, blank=True, null=True, related_name='posts', on_delete=models.SET_NULL)
@@ -163,22 +177,53 @@ class Post(models.Model):
     featured = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    display_at = models.DateTimeField(default=get_default_datetime, null=True, blank=True)
+    # Ngày giờ xuất bản (hiện ở trang công khai). Ở tương lai + status=published => hẹn giờ.
+    published_at = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(
+        max_length=20, choices=PublishStatus.choices,
+        default=PublishStatus.DRAFT, db_index=True,
+    )
     # image = models.ImageField(upload_to='posts/', blank=True, null=True)
     image = models.ImageField(upload_to=user_directory_path_post, blank=True, null=True)
     thumbnail = models.ImageField(upload_to=user_directory_path_post, blank=True, null=True)
     
     price = models.IntegerField(null=True, blank=True) 
     address = models.CharField(max_length=255, default='', null=True, blank=True)
+    # Mã do hệ thống bên ngoài (agent) tự đặt để gửi lại không tạo bài trùng (REST API, idempotency)
+    external_id = models.CharField(max_length=100, unique=True, null=True, blank=True)
+
+    objects = PostQuerySet.as_manager()
     
     class Meta:
         verbose_name_plural = 'Post'
         ordering = ('-id', )
+        permissions = [('publish_post', 'Có thể xuất bản bài viết')]
 
     def __str__(self):
         return self.title
 
+    @property
+    def is_draft(self):
+        return self.status != PublishStatus.PUBLISHED
+
+    @property
+    def is_scheduled(self):
+        """Đã chọn xuất bản nhưng published_at còn ở tương lai."""
+        return (
+            self.status == PublishStatus.PUBLISHED
+            and self.published_at is not None
+            and self.published_at > timezone.now()
+        )
+
+    @property
+    def is_live(self):
+        return self.status == PublishStatus.PUBLISHED and not self.is_scheduled
+
     def save(self, *args, **kwargs):
+        # Chuyển sang Xuất bản mà chưa có ngày đăng -> đăng ngay
+        if self.status == PublishStatus.PUBLISHED and not self.published_at:
+            self.published_at = timezone.now().replace(second=0, microsecond=0)
+
         self.slug = create_slug(self.title)
         
         """Override save để nén ảnh và tạo thumbnail khi lưu"""
@@ -231,9 +276,11 @@ class Post(models.Model):
         return ''    
 
     def get_absolute_url(self):
+        if not self.subject_id or not self.slug:
+            return reverse('post:post_all')
         return reverse('post:post_detail', kwargs={
             'slug_subject': self.subject.slug,
-            'slug_post': self.slug
+            'slug_post': self.slug,
         })
 
 @receiver(pre_delete, sender=Post)
@@ -276,6 +323,10 @@ class PostContent(models.Model):
         return self.post.title
     
     def save(self, *args, **kwargs):
+        # Làm sạch HTML (template render bằng |safe): CKEditor ở trang quản lý và agent qua API
+        if self.content:
+            self.content = sanitize_rich_html(self.content)
+
         # Lấy ra các tên file hình ảnh đã được upload trước đó
         if self.pk:
             old_instance = PostContent.objects.get(pk=self.pk)
@@ -309,16 +360,22 @@ class PostContent(models.Model):
         return uploaded_images
 
     def _delete_uploaded_images(self, images_to_delete):
-        # Xóa các file hình ảnh trong thư mục media
+        # Xóa các file hình ảnh trong thư mục media. src lấy từ HTML người dùng gửi: chặn '/media/../..'
+        # (path traversal) để không xoá được file ngoài MEDIA_ROOT.
+        media_root = os.path.realpath(settings.MEDIA_ROOT)
         for image in images_to_delete:
-            path = os.path.join(settings.MEDIA_ROOT, image)
-            if os.path.exists(path):
+            path = os.path.realpath(os.path.join(media_root, image))
+            if os.path.commonpath([media_root, path]) != media_root or path == media_root:
+                continue
+            if os.path.isfile(path):
                 os.remove(path)
 
 
 # Khi tạo Post thì tự động tạo PostContent
 @receiver(post_save, sender=Post)
 def create_PostContent(sender, instance, created, **kwargs):
+    if kwargs.get('raw'):  # loaddata: fixture đã chứa sẵn PostContent
+        return
     if created:
         PostContent.objects.create(post=instance)
 
@@ -340,8 +397,8 @@ class Comment(models.Model):
     def __str__(self):
         return f"{self.user.username} - {self.post.title}"
     
-    def is_reply(self):
-        return self.parent is not None
+    def get_absolute_url(self):
+        return self.post.get_absolute_url()
 
 class Reply(models.Model):
     comment = models.ForeignKey(Comment, related_name='replies', on_delete=models.CASCADE)

@@ -1,7 +1,7 @@
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import views
+from . import agent_views, views
 
 
 app_name = 'quanly'
@@ -119,6 +119,16 @@ urlpatterns = [
    path('quan-ly/phuong-thuc-thanh-toan/them/', views.add_paymentmethod, name='add_paymentmethod'),
    path('quan-ly/phuong-thuc-thanh-toan/xoa/<int:id>/', views.delete_paymentmethod, name='delete_paymentmethod'),
    path('quan-ly/phuong-thuc-thanh-toan/sua/<int:id>/', views.edit_paymentmethod, name='edit_paymentmethod'),
+
+   ############# Agent / API #############
+   path('quan-ly/agent-api/', agent_views.agent_view, name='agent_view'),
+   path('quan-ly/agent-api/agent/', agent_views.agent_list, name='agent_list'),
+   path('quan-ly/agent-api/agent/them/', agent_views.agent_create, name='agent_create'),
+   path('quan-ly/agent-api/agent/<int:id>/quyen/', agent_views.agent_edit, name='agent_edit'),
+   path('quan-ly/agent-api/agent/<int:id>/<slug:action>/', agent_views.agent_action, name='agent_action'),
+   path('quan-ly/agent-api/cho-duyet/', agent_views.agent_pending_list, name='agent_pending_list'),
+   path('quan-ly/agent-api/xuat-ban/<slug:kind>/<int:id>/', agent_views.agent_publish, name='agent_publish'),
+   path('quan-ly/agent-api/nhat-ky/', agent_views.agent_log_list, name='agent_log_list'),
 
    ############# View #############
    path('quan-ly/truy-cap/', views.view_view, name='view_view'),

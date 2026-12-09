@@ -2855,3 +2855,66 @@ a.card-title.d-none, button.card-title.d-none {
   border: 1px solid #fecaca;
   color: #991b1b;
 }
+
+/*--------------------------------------------------------------
+# Admin pills (tab dạng viên thuốc, vd. trang Agent / API)
+--------------------------------------------------------------*/
+.admin-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  box-shadow: var(--card-shadow);
+}
+
+.admin-pills .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 18px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 0.92rem;
+  background: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-pills .nav-link:hover {
+  color: var(--primary-color);
+  background: var(--primary-light);
+}
+
+.admin-pills .nav-link.active,
+.admin-pills .show > .nav-link {
+  color: #fff;
+  background: var(--primary-color);
+  box-shadow: 0 4px 12px -4px rgba(30, 58, 138, 0.45);
+}
+
+.admin-pills .nav-link .badge {
+  border-radius: 999px;
+  font-size: 0.72rem;
+  padding: 3px 7px;
+}
+
+@media (max-width: 575.98px) {
+  .admin-pills {
+    display: flex;
+    border-radius: 14px;
+  }
+  .admin-pills .nav-item {
+    flex: 1 1 auto;
+  }
+  .admin-pills .nav-link {
+    width: 100%;
+    justify-content: center;
+    padding: 7px 12px;
+    border-radius: 10px;
+  }
+}

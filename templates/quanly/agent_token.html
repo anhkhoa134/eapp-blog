@@ -1,0 +1,36 @@
+{% load i18n %}
+<div class="modal-content">
+    <div class="modal-header">
+        <h5 class="modal-title">{{ title }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Đóng' %}"></button>
+    </div>
+
+    <div class="modal-body">
+        <div class="alert alert-warning py-2 small">
+            <i class="bi bi-exclamation-triangle"></i>
+            {% translate "Token chỉ hiện MỘT lần. Sao chép và lưu vào nơi an toàn (biến môi trường của agent) ngay bây giờ. Mất token thì cấp token mới." %}
+        </div>
+
+        <label for="agent-token-value" class="form-label">{% translate "Token của" %} <b>{{ agent.username }}</b></label>
+        <div class="input-group mb-3">
+            <input type="text" class="form-control font-monospace" id="agent-token-value" value="{{ token }}" readonly
+                   onclick="this.select()">
+            <button type="button" class="btn btn-outline-primary" data-copy-target="agent-token-value"
+                    onclick="(function(btn){var i=document.getElementById(btn.dataset.copyTarget);i.select();navigator.clipboard&&navigator.clipboard.writeText(i.value);btn.innerHTML='<i class=\'bi bi-check2\'></i> {% translate "Đã chép" %}';})(this)">
+                <i class="bi bi-clipboard"></i> {% translate "Chép" %}
+            </button>
+        </div>
+
+        <div class="small">
+            <div class="fw-semibold mb-1">{% translate "Dùng với MCP server" %} (<code>mcp_server/</code>)</div>
+            <pre class="bg-light border rounded p-2 mb-2 small"><code>BLOG_API_BASE_URL={{ api_base_url }}
+BLOG_API_TOKEN=&lt;{% translate "token ở trên" %}&gt;</code></pre>
+            <div class="fw-semibold mb-1">{% translate "Hoặc gọi thử bằng curl" %}</div>
+            <pre class="bg-light border rounded p-2 mb-0 small"><code>curl -H "Authorization: Token &lt;token&gt;" {{ api_base_url }}/me/</code></pre>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">{% translate "Đã lưu token" %}</button>
+    </div>
+</div>

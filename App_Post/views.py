@@ -11,7 +11,7 @@ from App_Post.models import Comment, Post, Reply, SubSubject, Subject
 @login_required
 def add_comment(request, post_id):
     if request.method == "POST":
-        post = get_object_or_404(Post, id=post_id)
+        post = get_object_or_404(Post.objects.visible_to(request.user), id=post_id)
         content = request.POST.get('content', '').strip()
 
         if content:
@@ -60,15 +60,15 @@ def post_all(request, slug_subject=None, slug_subsubject=None):
             subject=current_subject,
             slug=slug_subsubject,
         )
-        posts = Post.objects.filter(
+        posts = Post.objects.published().filter(
             subject=current_subject,
             subsubject=current_subsubject,
-        ).order_by('-display_at')
+        ).order_by('-published_at')
     elif slug_subject: # posts thuộc Subject
         current_subject = get_object_or_404(Subject, slug=slug_subject)
-        posts = Post.objects.filter(subject=current_subject).order_by('-display_at')
+        posts = Post.objects.published().filter(subject=current_subject).order_by('-published_at')
     else: # tất cả posts
-        posts = Post.objects.all().order_by('-display_at')
+        posts = Post.objects.published().order_by('-published_at')
         
     # Số lượng bài viết trước khi lọc
     total_posts = posts.count()
@@ -119,14 +119,17 @@ def post_all(request, slug_subject=None, slug_subsubject=None):
     return render(request, 'post_all.html', context)
 
 def post_detail(request, slug_subject, slug_post):
-    post = get_object_or_404(Post, slug=slug_post)
+    # Nháp/hẹn giờ: khách nhận 404, tài khoản quản lý xem trước được
+    post = get_object_or_404(Post.objects.visible_to(request.user), slug=slug_post)
     postphotos = post.photo_post.all()
-    related_posts = Post.objects.filter(subject=post.subject).exclude(slug=slug_post)[0:3]
+    published_posts = Post.objects.published()
+    related_posts = published_posts.filter(subject=post.subject).exclude(slug=slug_post)[0:3]
 
-    # Get the previous post based on created_at
-    previous_post = Post.objects.filter(subject=post.subject, created_at__lt=post.created_at).order_by('-created_at').first()
-    # Get the next post based on created_at
-    next_post = Post.objects.filter(subject=post.subject, created_at__gt=post.created_at).order_by('created_at').first()
+    # Bài trước / sau theo ngày đăng (chỉ bài đã đăng)
+    previous_post = next_post = None
+    if post.published_at:
+        previous_post = published_posts.filter(subject=post.subject, published_at__lt=post.published_at).order_by('-published_at').first()
+        next_post = published_posts.filter(subject=post.subject, published_at__gt=post.published_at).order_by('published_at').first()
 
     # Get top-level comments (those without a parent)
     # top_level_comments = post.comments.filter(parent__isnull=True)
@@ -148,9 +151,9 @@ def post_detail(request, slug_subject, slug_post):
 
 def subject(request, slug_subject):
     subject = get_object_or_404(Subject, slug=slug_subject) # lọc 1 subject, rồi từ subject vừa lọc, tìm các posts của nó
-    posts = subject.posts.all()
+    posts = subject.posts.published()
     
-    queryset = Post.objects.all()
+    queryset = Post.objects.published()
     filterset = PostFilter(request.GET, queryset=queryset)
 
     return render(request, 'post_all.html', {'subject':subject,
@@ -160,9 +163,9 @@ def subject(request, slug_subject):
 
 def subsubject(request, slug_subsubject):
     subsubject = get_object_or_404(SubSubject, slug=slug_subsubject) # lọc 1 subsubject, rồi từ subsubject vừa lọc, tìm các posts của nó
-    posts = subsubject.posts.all()
+    posts = subsubject.posts.published()
     
-    queryset = Post.objects.all()
+    queryset = Post.objects.published()
     filterset = PostFilter(request.GET, queryset=queryset)
 
     return render(request, 'post_all.html', {'subsubject':subsubject,
