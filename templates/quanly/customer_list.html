@@ -22,7 +22,6 @@
                                 <th>Người nhận</th>
                                 <th>Điện thoại</th>
                                 <th>Địa chỉ</th>
-                                <th class="text-center">Khách hàng</th>                        
                             </tr>
                         </thead>
                         <tbody>
@@ -41,31 +40,12 @@
                                         ">
                                         <a href="#">{{ user.username }}</a>
                                     </span>
-    
-                                    {% if user.username in users_with_unreceived_orders %}
-                                        <span data-bs-toggle="tooltip" data-bs-placement="right"
-                                            data-bs-custom-class="custom-tooltip" data-bs-html="true" 
-                                            data-bs-title="Khách hàng đã từng không nhận hàng">
-                                            &nbsp;<i class="bi bi-exclamation-circle-fill text-warning"></i>
-                                        </span>
-                                    {% endif %}
+
                                 </td>
         
                                 <td>{{user.checkout_info.fullname}}</td> 
                                 <td><a href="tel:{{user.checkout_info.phone}}">{{user.checkout_info.phone}}</a></td>
                                 <td>{{user.checkout_info.address}}</td>
-        
-                                <td class="text-center">
-                                    {% if user.orders.count == 0 %}
-                                        <span class="text-gray-500"><i class="bi bi-exclamation-circle-fill"></i></span>
-                                    {% elif user.orders.count == 1 %}
-                                        <span class="badge bg-warning text-white bg-gradient">Mới: {{ user.orders.count }}</span>
-                                    {% elif user.orders.count <= 5 %}
-                                        <span class="badge bg-info text-white bg-gradient">Cũ: {{ user.orders.count }}</span>
-                                    {% else %}
-                                        <span class="badge bg-success text-white bg-gradient">Thân thiết: {{ user.orders.count }}</span>
-                                    {% endif %}
-                                </td>
         
                             </tr> 
                             {% endfor %}

@@ -3,7 +3,7 @@ from django.contrib import admin
 from django.shortcuts import redirect
 from django.urls import reverse
 
-from .models import CommerceBehaviorConfig, QuanlyMenuConfig
+from .models import QuanlyMenuConfig
 
 
 class QuanlyMenuConfigForm(forms.ModelForm):
@@ -31,14 +31,14 @@ class QuanlyMenuConfigAdmin(admin.ModelAdmin):
             'description': 'Trang sẽ mở khi truy cập /quan-ly/.',
         }),
         ('Kinh doanh', {
-            'fields': ('show_dashboard', 'show_product', 'show_productvariant', 'show_category', 'show_order', 'show_customer', 'show_review'),
-            'description': 'Website dạng blog/nội dung có thể bỏ chọn Dashboard, Đơn Hàng, Khách Hàng...',
+            'fields': ('show_dashboard', 'show_customer'),
+            'description': 'Website dạng blog/nội dung có thể bỏ chọn Dashboard, Khách Hàng.',
         }),
         ('Nội dung', {
             'fields': ('show_post', 'show_subject', 'show_comment'),
         }),
         ('Hệ thống', {
-            'fields': ('show_contact', 'show_email', 'show_payment', 'show_pageview', 'show_api'),
+            'fields': ('show_contact', 'show_email', 'show_pageview', 'show_api'),
         }),
     )
 
@@ -52,22 +52,3 @@ class QuanlyMenuConfigAdmin(admin.ModelAdmin):
         config = QuanlyMenuConfig.load()
         return redirect(reverse('admin:App_Quanly_quanlymenuconfig_change', args=[config.pk]))
 
-
-@admin.register(CommerceBehaviorConfig)
-class CommerceBehaviorConfigAdmin(admin.ModelAdmin):
-    fieldsets = (
-        ('Tài khoản khách', {
-            'fields': ('allow_guest_cart', 'allow_guest_wishlist'),
-            'description': 'Nếu tắt, khách chưa đăng nhập sẽ được chuyển tới trang đăng nhập khi thêm giỏ hàng hoặc yêu thích.',
-        }),
-    )
-
-    def has_add_permission(self, request):
-        return not CommerceBehaviorConfig.objects.exists()
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-    def changelist_view(self, request, extra_context=None):
-        config = CommerceBehaviorConfig.load()
-        return redirect(reverse('admin:App_Quanly_commercebehaviorconfig_change', args=[config.pk]))
