@@ -41,9 +41,13 @@
                 {{ post_form.featured.errors }}
             </div>
             <div class="admin-modal-form-field">
-                {{ post_form.display_at.label_tag }}
-                {{ post_form.display_at }}
-                {{ post_form.display_at.errors }}
+                {% include 'quanly/partials/publish_status_field.html' with field=post_form.status %}
+            </div>
+            <div class="admin-modal-form-field">
+                {{ post_form.published_at.label_tag }}
+                {{ post_form.published_at }}
+                <div class="form-text">Để trống thì đăng ngay khi Xuất bản. Chọn thời điểm trong tương lai để hẹn giờ.</div>
+                {{ post_form.published_at.errors }}
             </div>
             <div class="admin-modal-form-field">
                 {{ post_form.image.label_tag }}

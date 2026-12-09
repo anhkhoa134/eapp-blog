@@ -1753,7 +1753,7 @@ def post_list(request):
     posts, table_sort = sort_table(request, posts, {
         'subject': Col('subject__title', 'subsubject__title'),
         'title': Col('title'),
-        'created_at': Col('created_at', kind='date'),
+        'published_at': Col('published_at', kind='date'),
     })
 
     # Phân trang

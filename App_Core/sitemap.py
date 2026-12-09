@@ -32,7 +32,8 @@ class PostSitemap(Sitemap):
 
     def items(self):
         # get_absolute_url cần subject.slug nên loại bài chưa gán subject (tránh lỗi 500 khi render sitemap)
-        return Post.objects.filter(subject__isnull=False).select_related('subject').order_by('-display_at')
+        # Chỉ bài đã xuất bản và tới giờ đăng (không lộ nháp/hẹn giờ)
+        return Post.objects.published().filter(subject__isnull=False).select_related('subject').order_by('-published_at')
 
     def lastmod(self, obj):
         return obj.updated_at

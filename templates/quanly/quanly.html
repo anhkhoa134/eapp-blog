@@ -144,7 +144,7 @@
 
             {% if menu_config.any_system_menu %}
             <li class="nav-item">
-                <div class="nav-link {% if path == 'quan-ly/thong-tin-tai-khoan' or 'quan-ly/thong-tin-tai-khoan/' in path or path == 'quan-ly/truy-cap' or 'quan-ly/truy-cap/' in path %}active{% endif %}">
+                <div class="nav-link {% if path == 'quan-ly/thong-tin-tai-khoan' or 'quan-ly/thong-tin-tai-khoan/' in path or path == 'quan-ly/truy-cap' or 'quan-ly/truy-cap/' in path or path == 'quan-ly/agent-api' or 'quan-ly/agent-api/' in path %}active{% endif %}">
                     <i class="bi bi-gear"></i>
                     <span>Hệ thống</span>
                 </div>
@@ -160,6 +160,14 @@
                         <a href="{% url 'quanly:view_view' %}" class="{% if path == 'quan-ly/truy-cap' or 'quan-ly/truy-cap/' in path %}active{% endif %}">
                             <i class="bi bi-eye"></i>
                             <span>Truy cập</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if menu_config.show_api %}
+                    <li>
+                        <a href="{% url 'quanly:agent_view' %}" class="{% if path == 'quan-ly/agent-api' or 'quan-ly/agent-api/' in path %}active{% endif %}">
+                            <i class="bi bi-robot"></i>
+                            <span>Agent / API</span>
                         </a>
                     </li>
                     {% endif %}

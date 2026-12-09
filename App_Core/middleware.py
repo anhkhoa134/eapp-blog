@@ -8,7 +8,7 @@ from ipaddress import ip_address as _parse_ip
 from django.conf import settings
 from django.db import IntegrityError
 from django.db.models import F
-from django.http import HttpResponse, HttpResponseForbidden, HttpResponseNotFound
+from django.http import HttpResponse, HttpResponseForbidden, HttpResponseNotFound, JsonResponse
 from django.template.loader import render_to_string
 from django.utils import timezone
 from App_Core.constants import MAX_UPLOAD_REQUEST_SIZE, MAX_UPLOAD_SIZE
@@ -44,7 +44,9 @@ class UploadLimitMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        if request.method == 'POST' and request.FILES and request.user.is_authenticated:
+        # API (/api/): user của token chỉ có sau khi DRF xác thực, nên kiểm tra mọi request có file
+        is_api = request.path.startswith('/api/')
+        if request.method in ('POST', 'PUT', 'PATCH') and (is_api or request.user.is_authenticated) and request.FILES:
             total_size = get_directory_size(settings.BASE_DIR)
             file_size = sum(
                 file.size
@@ -53,16 +55,19 @@ class UploadLimitMiddleware:
             )
 
             if file_size > MAX_UPLOAD_REQUEST_SIZE:
-                return generate_response(
-                    f"Mỗi lần upload không được vượt quá {MAX_UPLOAD_REQUEST_SIZE // (1024 * 1024)}MB.",
-                    type='bg-danger',
-                )
+                message = f"Mỗi lần upload không được vượt quá {MAX_UPLOAD_REQUEST_SIZE // (1024 * 1024)}MB."
+                if is_api:
+                    return JsonResponse({'detail': message}, status=413)
+                return generate_response(message, type='bg-danger')
 
             if total_size + file_size > MAX_UPLOAD_SIZE:
                 # html_content = render_to_string('partials/upload_limit_exceeded.html')
                 # return HttpResponse(html_content)
                 # return HttpResponseForbidden('You have exceeded your upload limit.')
-                return generate_response(f"Vượt quá tổng dung lượng Project cho phép.", type='bg-danger')
+                message = "Vượt quá tổng dung lượng Project cho phép."
+                if is_api:
+                    return JsonResponse({'detail': message}, status=413)
+                return generate_response(message, type='bg-danger')
 
         response = self.get_response(request)
         return response
@@ -273,8 +278,12 @@ def PageViewMiddleware(get_response):
             'admin-guide'
         ]
         
+        # REST API cho agent (/api/v1/): không coi là dò quét, không đếm lượt xem.
+        # Trang quản lý Agent / API (/quan-ly/agent-api/) chứa chữ 'api' nhưng không phải dò quét.
+        is_api = path.startswith('/api/')
+
         # Kiểm tra nếu là file được phép
-        if any(allowed in path for allowed in allowed_files):
+        if is_api or path.startswith('/quan-ly/agent-api/') or any(allowed in path for allowed in allowed_files):
             # Không coi là đáng ngờ
             pass
         else:
@@ -286,7 +295,7 @@ def PageViewMiddleware(get_response):
                 logger.warning(f"Suspicious access attempt: {path} from IP: {ip_address}, User-Agent: {user_agent}")
         
         # Chỉ đếm các đường dẫn hợp lệ
-        if not path.startswith('/admin/') and not path.startswith('/static/') and not path.startswith('/media/') and not path.startswith('/quan-ly/') and not path.startswith('/quanly/') and not path.startswith('/htmx/'):
+        if not path.startswith('/admin/') and not path.startswith('/static/') and not path.startswith('/media/') and not path.startswith('/quan-ly/') and not path.startswith('/quanly/') and not path.startswith('/htmx/') and not is_api:
             page_view, created = PageView.objects.get_or_create(path=path)
             page_view.view_count += 1
             page_view.save()

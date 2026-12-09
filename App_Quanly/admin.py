@@ -38,7 +38,7 @@ class QuanlyMenuConfigAdmin(admin.ModelAdmin):
             'fields': ('show_post', 'show_subject', 'show_comment'),
         }),
         ('Hệ thống', {
-            'fields': ('show_contact', 'show_email', 'show_payment', 'show_pageview'),
+            'fields': ('show_contact', 'show_email', 'show_payment', 'show_pageview', 'show_api'),
         }),
     )
 

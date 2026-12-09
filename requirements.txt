@@ -10,6 +10,10 @@ django-cors-headers==4.3.1
 django-autoslug==1.9.9
 django-widget-tweaks==1.5.0
 django-filter==24.2
+djangorestframework==3.18.3
+drf-spectacular==0.30.0
+markdown-it-py==4.3.0
+nh3==0.3.8
 django-extensions==3.2.3
 django-allauth==65.19.7
 beautifulsoup4==4.12.3

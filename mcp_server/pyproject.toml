@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blog-mcp"
+version = "0.1.0"
+description = "MCP server for the eApp Blog REST API (blog posts, comments)"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp==2.3.0",
+    "httpx==0.29.0",
+    "pydantic==2.14.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "respx==0.23.1",
+]
+
+[project.scripts]
+blog-mcp = "blog_mcp.server:main"
+
+[tool.setuptools]
+packages = ["blog_mcp"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]

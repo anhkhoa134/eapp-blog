@@ -17,52 +17,59 @@ def get_default_datetime():
     return now.replace(second=0, microsecond=0)
 
 
+def _upload_user_id(instance):
+    """Id người dùng đang upload, hoặc None khi lưu ngoài view (shell, command, API...).
+
+    Ưu tiên ``instance.upload_user`` (service gán trực tiếp), sau đó
+    ``instance.request.user`` (view gán ``instance.request = request``).
+    Bỏ qua user chưa đăng nhập (AnonymousUser).
+    """
+    user = getattr(instance, 'upload_user', None)
+    if user is None:
+        request = getattr(instance, 'request', None)
+        user = getattr(request, 'user', None)
+    if user is None or not getattr(user, 'is_authenticated', False):
+        return None
+    return user.id
+
+
+def _user_scoped_path(instance, folder, filename):
+    user_id = _upload_user_id(instance)
+    if user_id:
+        return f'{user_id}/{folder}/{filename}'
+    return f'{folder}/{filename}'
+
+
 def user_directory_path_product(instance, filename):
-    if instance.request.user:
-        return f'{instance.request.user.id}/products/{filename}'
-    return f'products/{filename}'
+    return _user_scoped_path(instance, 'products', filename)
 
 
 def user_directory_path_productphoto(instance, filename):
-    if instance.request.user:
-        return f'{instance.request.user.id}/productphotos/{filename}'
-    return f'productphotos/{filename}'
+    return _user_scoped_path(instance, 'productphotos', filename)
 
 
 def user_directory_path_category(instance, filename):
-    if instance.request.user:
-        return f'{instance.request.user.id}/categories/{filename}'
-    return f'categories/{filename}'
+    return _user_scoped_path(instance, 'categories', filename)
 
 
 def user_directory_path_subcategory(instance, filename):
-    if instance.request.user:
-        return f'{instance.request.user.id}/subcategories/{filename}'
-    return f'subcategories/{filename}'
+    return _user_scoped_path(instance, 'subcategories', filename)
 
 
 def user_directory_path_post(instance, filename):
-    if instance.request.user:
-        return f'{instance.request.user.id}/post/{filename}'
-    return f'post/{filename}'
+    return _user_scoped_path(instance, 'post', filename)
 
 
 def user_directory_path_postphoto(instance, filename):
-    if instance.request.user:
-        return f'{instance.request.user.id}/postphotos/{filename}'
-    return f'postphotos/{filename}'
+    return _user_scoped_path(instance, 'postphotos', filename)
 
 
 def user_directory_path_subject(instance, filename):
-    if instance.request.user:
-        return f'{instance.request.user.id}/subjects/{filename}'
-    return f'subjects/{filename}'
+    return _user_scoped_path(instance, 'subjects', filename)
 
 
 def user_directory_path_subsubject(instance, filename):
-    if instance.request.user:
-        return f'{instance.request.user.id}/subsubjects/{filename}'
-    return f'subsubjects/{filename}'
+    return _user_scoped_path(instance, 'subsubjects', filename)
 
 
 def user_directory_path_profile(instance, filename):

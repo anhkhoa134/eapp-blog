@@ -78,6 +78,12 @@ INSTALLED_APPS = [
     'widget_tweaks',
     'django_filters',
     'django_extensions',
+
+    # REST API cho agent (App_Api, docs/features/9_rest_api.md)
+    'rest_framework',
+    'rest_framework.authtoken',
+    'drf_spectacular',
+    'App_Api',
 ]
 
 MIDDLEWARE = [
@@ -97,6 +103,7 @@ MIDDLEWARE = [
     'App_Core.middleware.SecurityMiddleware', # Middleware bảo mật chặn truy cập đáng ngờ
     'App_Core.middleware.UploadLimitMiddleware', # Giới hạn dung lượng upload của User
     'App_Core.middleware.PageViewMiddleware', # Đếm số lần truy cập vào các trang
+    'App_Api.middleware.ApiAuditMiddleware', # Ghi nhật ký mọi request ghi (POST/PUT/PATCH/DELETE) dưới /api/
 
 ]
 
@@ -149,7 +156,8 @@ else:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
+            # SQLITE_PATH: chạy thử trên bản sao DB (vd. kiểm tra migration) mà không đụng db.sqlite3 thật
+            'NAME': os.getenv('SQLITE_PATH', str(BASE_DIR / 'db.sqlite3')),
         }
     }
 
@@ -539,4 +547,41 @@ EMAIL_HOST_USER = env('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD')
 
 
-
+# REST API cho agent (App_Api, docs/features/9_rest_api.md). Prefix /api/v1/.
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        # Token đứng đầu: thiếu/sai token trả 401 kèm WWW-Authenticate: Token
+        'rest_framework.authentication.TokenAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+    'DEFAULT_PAGINATION_CLASS': 'App_Api.pagination.ApiPageNumberPagination',
+    'PAGE_SIZE': 20,
+    # Giới hạn theo user đã xác thực. Request chưa xác thực bị từ chối (401) trước bước throttle nên không cần
+    # AnonRateThrottle; token 40 ký tự hex không đoán mò được.
+    'DEFAULT_THROTTLE_CLASSES': ['App_Api.throttling.ApiUserRateThrottle'],
+    'DEFAULT_THROTTLE_RATES': {
+        'user': env('API_THROTTLE_USER', default='120/min'),
+        'upload': env('API_THROTTLE_UPLOAD', default='30/min'),  # thêm cho /media/ và ảnh phụ
+    },
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+    'DEFAULT_PARSER_CLASSES': [
+        'rest_framework.parsers.JSONParser',
+        'rest_framework.parsers.MultiPartParser',
+        'rest_framework.parsers.FormParser',
+    ],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+# Dung lượng tối đa mỗi ảnh gửi qua API (upload hoặc image_url)
+API_MAX_IMAGE_BYTES = env.int('API_MAX_IMAGE_BYTES', default=10 * 1024 * 1024)
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'eApp Blog API',
+    'DESCRIPTION': 'API cho agent viết bài và trả lời bình luận. Xem docs/features/9_rest_api.md.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'SERVE_PERMISSIONS': ['rest_framework.permissions.IsAuthenticated'],
+    'SCHEMA_PATH_PREFIX': r'/api/v1',
+    'COMPONENT_SPLIT_REQUEST': True,
+}

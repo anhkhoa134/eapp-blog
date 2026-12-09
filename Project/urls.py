@@ -17,6 +17,7 @@ sitemaps = {
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('api/v1/', include('App_Api.urls', namespace='api')),  # REST API cho agent (docs/features/9_rest_api.md)
     path("robots.txt", TemplateView.as_view(template_name="robots.txt", content_type="text/plain"),),
     path("llms.txt", core_views.llms_txt, name="llms_txt"),  # GEO-02
     

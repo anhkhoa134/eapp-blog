@@ -52,12 +52,17 @@ class SubSubjectForm(forms.ModelForm):
         }
 
 class PostForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Caller không gửi status -> giữ trạng thái hiện tại (bài mới: Nháp)
+        self.fields['status'].required = False
+
     class Meta:
         model = Post
         fields = ['subject', 'subsubject', 'title', 'description', 'image',
             'featured',
             # 'price', 'address',
-            'display_at',
+            'status', 'published_at',
         ]
         widgets = {
             # 'subject':forms.Select(INPUT_ATTRS),
@@ -70,10 +75,13 @@ class PostForm(forms.ModelForm):
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'featured': forms.Select(choices=[(True, 'Có'), (False, 'Không')], 
                                     attrs={'class': 'form-select'}),
-            # 'display_at':forms.DateTimeInput(attrs={'class':'form-control',
-            #                                             'type':'datetime-local',}), 
-            'display_at':forms.DateInput(attrs={'class':'form-control',
-                                                        'type':'date',},), 
+            # Nút chọn dạng segmented (render thủ công trong quanly/post_form.html)
+            'status': forms.RadioSelect(attrs={'class': 'btn-check'}),
+            # datetime-local để giữ cả giờ (hẹn giờ đăng)
+            'published_at': forms.DateTimeInput(
+                attrs={'class': 'form-control', 'type': 'datetime-local'},
+                format='%Y-%m-%dT%H:%M',
+            ),
             'image':forms.FileInput(INPUT_ATTRS), # bỏ đi widgets của image này, thì form edit hiển thị đường link của image đang dùng
         }
         labels = {
@@ -84,7 +92,8 @@ class PostForm(forms.ModelForm):
             # 'address': 'Địa chỉ',
             'description': 'Mô tả ngắn',
             'featured': 'Nổi bật',
-            'display_at': 'Ngày hiển thị',
+            'status': 'Trạng thái',
+            'published_at': 'Ngày giờ đăng',
             'content': 'Chi tiết nội dung',
             'image': 'Ảnh chính',
         }
@@ -102,6 +111,9 @@ class PostForm(forms.ModelForm):
             if Post.objects.filter(title=title).exists():
                 raise ValidationError('Tiêu đề này đã tồn tại.')
         return title
+
+    def clean_status(self):
+        return self.cleaned_data.get('status') or self.instance.status or Post.Status.DRAFT
 
     def clean(self):
         cleaned_data = super().clean()

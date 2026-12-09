@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="eApp Blog">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ post.get_thumbnail }}">
-<meta property="article:published_time" content="{{ post.created_at|date:'c' }}">
+<meta property="article:published_time" content="{{ post.published_at|default:post.created_at|date:'c' }}">
 <meta property="article:modified_time" content="{{ post.updated_at|date:'c' }}">
 {% if post.subject %}
 <meta property="article:section" content="{{ post.subject.title }}">
@@ -45,7 +45,7 @@
     "parentOrganization": {"@type": "Organization", "name": "eApp.vn", "url": "https://eapp.vn/"}
   },
   "articleSection": "{% if post.subject %}{{ post.subject.title|escapejs }}{% endif %}",
-  "datePublished": "{{ post.created_at|date:'c' }}",
+  "datePublished": "{{ post.published_at|default:post.created_at|date:'c' }}",
   "dateModified": "{{ post.updated_at|date:'c' }}",
   "mainEntityOfPage": {
     "@type": "WebPage",

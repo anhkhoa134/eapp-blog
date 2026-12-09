@@ -6,6 +6,10 @@
 {% include 'partials/meta_post.html' %}
 {% endblock meta %}
 
+{% block css %}
+<link rel="stylesheet" type="text/css" href="{% static 'canhan/css/content_blocks.css' %}">
+{% endblock css %}
+
 {% block content %}
 <main class="container page-shell">
     <nav aria-label="breadcrumb">
@@ -25,9 +29,20 @@
     <section class="row g-4 mt-2">
         <article class="col-lg-8">
             <div class="article-card">
+                {% if post.is_draft %}
+                    <div class="alert alert-warning d-flex align-items-center gap-2 mb-3" role="status">
+                        <i class="bi bi-eye-slash"></i>
+                        <span><strong>Bản nháp</strong> — chỉ tài khoản quản lý xem được, khách sẽ thấy trang 404.</span>
+                    </div>
+                {% elif post.is_scheduled %}
+                    <div class="alert alert-info d-flex align-items-center gap-2 mb-3" role="status">
+                        <i class="bi bi-clock"></i>
+                        <span><strong>Hẹn giờ</strong> — bài sẽ tự hiện cho khách lúc {{ post.published_at|date:'H:i d-m-Y' }}.</span>
+                    </div>
+                {% endif %}
                 <h1 class="article-card__title">{{ post.title }}</h1>
                 <div class="article-card__meta">
-                    <span><i class="bi bi-calendar3 me-1"></i>{{ post.created_at|date:'d-m-Y' }}</span>
+                    <span><i class="bi bi-calendar3 me-1"></i>{{ post.published_at|default:post.created_at|date:'d-m-Y' }}</span>
                     {% if post.subject %}<span><i class="bi bi-bookmark me-1"></i>{{ post.subject.title }}</span>{% endif %}
                     {% if post.subsubject %}<span><i class="bi bi-tag me-1"></i>{{ post.subsubject.title }}</span>{% endif %}
                 </div>

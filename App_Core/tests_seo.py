@@ -25,6 +25,7 @@ class BlogSeoTests(TestCase):
             title='Cách chọn phần mềm bán hàng cho quán cafe',
             subject=self.subject,
             description='Hướng dẫn chọn phần mềm "POS" phù hợp. ' * 10,
+            status=Post.Status.PUBLISHED,
         )
 
     def get(self, path):

@@ -1780,7 +1780,8 @@ def seed_posts(force_images=True):
         post.is_sale = False
         post.price = None
         post.address = ""
-        post.display_at = timezone.now() - timedelta(days=index * 3)
+        post.published_at = timezone.now() - timedelta(days=index * 3)
+        post.status = Post.Status.PUBLISHED
 
         image_path = os.path.join(seed_images_folder, post_data["image"])
         if force_images and not os.path.exists(image_path):
@@ -1791,7 +1792,7 @@ def seed_posts(force_images=True):
                 post.image.save(f"seed-post-{index + 1}-{post_data['image']}", File(image_file), save=False)
 
         post.save()
-        Post.objects.filter(pk=post.pk).update(created_at=post.display_at, updated_at=timezone.now())
+        Post.objects.filter(pk=post.pk).update(created_at=post.published_at, updated_at=timezone.now())
         PostContent.objects.update_or_create(
             post=post,
             defaults={"content": post_data["content"]},

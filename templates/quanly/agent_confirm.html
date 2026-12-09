@@ -1,0 +1,17 @@
+{% load i18n %}
+<form class="modal-content" hx-post="{{ action_url }}" hx-headers='{"X-CSRFToken":"{{ csrf_token }}"}'>
+    <div class="modal-header">
+        <h5 class="modal-title">{{ title }}: <b>{{ subject }}</b></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Đóng' %}"></button>
+    </div>
+    <div class="modal-body">
+        <p class="mb-0">{{ body }}</p>
+        {% if preview_url %}
+            <p class="mt-2 mb-0"><a href="{{ preview_url }}" target="_blank" rel="noopener"><i class="bi bi-eye"></i> {% translate "Xem trước" %}</a></p>
+        {% endif %}
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% translate "Hủy" %}</button>
+        <button type="submit" class="btn {{ button_class }}">{{ button }}</button>
+    </div>
+</form>
