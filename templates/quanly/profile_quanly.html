@@ -1,275 +1,220 @@
 {% extends 'quanly/quanly.html' %}
-{% load static %}
-{% load custom_tags %}
-{% block title %}Tài Khoản{% endblock title %}
+{% block title %}Thông tin tài khoản{% endblock title %}
 
 {% block content %}
-
 <main id="main" class="main">
-    <div class="pagetitle">
-        <h1>Tài Khoản</h1>
-        <nav>
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{% url 'quanly:dashboard' %}">Quản lý</a></li> 
-                <li class="breadcrumb-item active">Tài khoản</li>
-            </ol>
-        </nav>
-    </div>
-    <!-- End Page Title -->
+    {% include 'quanly/partials/breadcrumb.html' with title="Thông tin tài khoản" current="Thông tin tài khoản" only %}
 
     <section class="section profile">
         <div class="row">
-
             <div class="col-xl-4">
                 <div class="card">
                     <div class="card-body profile-card pt-4 d-flex flex-column align-items-center">
-                        <img src="{{ profile.get_image }}" alt="Profile" class="rounded-circle">
+                        <img src="{{ profile.get_image }}" alt="Ảnh đại diện" class="rounded-circle" width="120" height="120" loading="lazy">
                         <h2>{{ profile.fullname }}</h2>
-                        <h3>{{request.user.username}}</h3>
-                        <!-- <div class="social-links mt-2">
-                            <a href="#" class="twitter"><i class="bi bi-twitter"></i></a>
-                            <a href="#" class="facebook"><i class="bi bi-facebook"></i></a>
-                            <a href="#" class="instagram"><i class="bi bi-instagram"></i></a>
-                            <a href="#" class="linkedin"><i class="bi bi-linkedin"></i></a>
-                        </div> -->
+                        <h3>{{ request.user.username }}</h3>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body profile-overview">
+                        <h2 class="h5">Dung lượng đã sử dụng</h2>
+                        <div class="row">
+                            <div class="col-6 label">Bài viết</div>
+                            <div class="col-6">{{ post_count }} / {{ Limit_Product_Or_Post }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6 label">Dung lượng</div>
+                            <div class="col-6">{{ uploaded_size|filesizeformat }} / {{ max_upload_size|filesizeformat }}</div>
+                        </div>
                     </div>
                 </div>
             </div>
-
 
             <div class="col-xl-8">
                 <div class="card">
-                    <div class="card-body pt-3">
-                        <!-- Bordered Tabs -->
-                        <ul class="nav nav-tabs nav-tabs-bordered">
-                            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#profile-overview">Thông tin tài khoản</button></li>
-                            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#profile-edit">Chỉnh sửa thông tin</button></li>
-                            <!-- <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#profile-settings">Settings</button></li> -->
-                            <!-- <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#profile-change-password">Change Password</button></li> -->
-                        </ul>
-                        
-                        <div class="tab-content pt-2">
-
-                            <!-- Profile info -->
-                            <div class="tab-pane fade show active profile-overview" id="profile-overview">
-                                <h5 class="card-title">Thông tin</h5>
-                                <div class="row">
-                                    <div class="col-lg-3 col-md-4 label ">Tài khoản</div>
-                                    <div class="col-lg-9 col-md-8">{{request.user.username}}</div>
+                    <div class="card-body">
+                        <h2 class="h5">Thông tin tài khoản</h2>
+                        <form method="post" enctype="multipart/form-data" class="profile-form" novalidate>
+                            {% csrf_token %}
+                            {% if form_errors %}
+                            <div class="alert alert-danger" role="alert">Chưa lưu. Kiểm tra lại thông tin bên dưới.</div>
+                            {% endif %}
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="profile-fullname">Họ tên <span class="text-danger">*</span></label>
+                                    <input id="profile-fullname" class="form-control {% if form_errors.fullname %}is-invalid{% endif %}" type="text" name="fullname" value="{{ form_data.fullname }}" maxlength="50" required data-msg-required="Nhập họ tên." data-msg-invalid="Họ tên tối đa 50 ký tự.">
+                                    <div class="invalid-feedback {% if form_errors.fullname %}d-block{% endif %}">{{ form_errors.fullname }}</div>
                                 </div>
-                                <div class="row">
-                                    <div class="col-lg-3 col-md-4 label ">Họ tên</div>
-                                    <div class="col-lg-9 col-md-8">{{ profile.fullname }}</div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="profile-phone">Số điện thoại <span class="text-danger">*</span></label>
+                                    <input id="profile-phone" class="form-control {% if form_errors.phone %}is-invalid{% endif %}" type="tel" name="phone" value="{{ form_data.phone }}" inputmode="tel" required data-msg-required="Nhập số điện thoại." data-msg-invalid="Số điện thoại chưa đúng.">
+                                    <div class="invalid-feedback {% if form_errors.phone %}d-block{% endif %}">{{ form_errors.phone }}</div>
                                 </div>
-                                <div class="row">
-                                    <div class="col-lg-3 col-md-4 label">Số điện thoại</div>
-                                    <div class="col-lg-9 col-md-8">{{ profile.phone }}</div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-lg-3 col-md-4 label">Địa chỉ</div>
-                                    <div class="col-lg-9 col-md-8">{{ profile.address }}</div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-lg-3 col-md-4 label">Ngày sinh</div>
-                                    <div class="col-lg-9 col-md-8">{{ profile.birthday|date:'d-m-Y' }}</div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-lg-3 col-md-4 label">Giới tính</div>
-                                    <div class="col-lg-9 col-md-8">{{ profile.gender }}</div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-lg-3 col-md-4 label">Email</div>
-                                    <div class="col-lg-9 col-md-8">{{ request.user.email }}</div>
-                                </div>
-
-                                <h5 class="card-title">Dung lượng thực đã sử dụng</h5>
-                                <div class="row">
-                                    <div class="col-lg-3 col-md-4 label">Số lượng Sản phẩm</div>
-                                    <div class="col-lg-9 col-md-8">{{ product_count }} / {{ Limit_Product_Or_Post }}</div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-lg-3 col-md-4 label">Số lượng Bài viết</div>
-                                    <div class="col-lg-9 col-md-8">{{ post_count }} / {{ Limit_Product_Or_Post }}</div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-lg-3 col-md-4 label">Dung lượng</div>
-                                    <div class="col-lg-9 col-md-8">{{ uploaded_size|filesizeformat }} / {{ max_upload_size|filesizeformat }}</div>
-                                </div>
-
-                                <h5 class="card-title">Ghi Chú</h5>
-                                <span>{{ profile.note|safe|linebreaks }}</span>
-                                <!-- <p class="small fst-italic">{{ profile.note }}</p> -->
                             </div>
-
-                            <!-- Profile Edit Form -->
-                            <div class="tab-pane fade profile-edit pt-3" id="profile-edit">
-                                <form method="POST" action="." enctype="multipart/form-data">{% csrf_token %}  
-                                    <div class="row mb-3 align-items-center">
-                                        <label for="profileImage" class="col-md-4 col-lg-3 col-form-label">Ảnh đại diện</label>
-                                        <div class="col-md-8 col-lg-9">
-                                            <div class="d-flex align-items-center gap-3">
-                                                <img src="{{ profile.get_image }}" alt="Profile" class="profile-edit-preview">
-                                                <div class="flex-grow-1">
-                                                    <input name="image" type="file" class="form-control" id="Image">
-                                                    <div class="form-text mt-1 text-muted">Hỗ trợ định dạng JPG, PNG, WEBP. Tối đa 5MB.</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3">
-                                        <label for="fullName" class="col-md-4 col-lg-3 col-form-label">Họ tên <span class="text-danger">*</span></label>
-                                        <div class="col-md-8 col-lg-9">
-                                            <input type="text" name="fullname" value="{{ profile.fullname }}" required class="form-control" placeholder="Fullname">
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3">
-                                        <label for="Phone" class="col-md-4 col-lg-3 col-form-label">Số điện thoại <span class="text-danger">*</span></label>
-                                        <div class="col-md-8 col-lg-9">
-                                            <input type="phone" name="phone" value="{{ profile.phone }}" required class="form-control" placeholder="Phone">
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3">
-                                        <label for="Address" class="col-md-4 col-lg-3 col-form-label">Địa chỉ <span class="text-danger">*</span></label>
-                                        <div class="col-md-8 col-lg-9">
-                                            <input type="text" name="address" value="{{ profile.address }}" required class="form-control" placeholder="Address">
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3">
-                                        <label for="Birthday" class="col-md-4 col-lg-3 col-form-label">Ngày sinh</label>
-                                        <div class="col-md-8 col-lg-9">
-                                            <input type="date" name="birthday" class="form-control" value="{{ profile.birthday|date:'Y-m-d' }}" placeholder="Ngày sinh" id="birthdayInput">
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3">
-                                        <label for="Gender" class="col-md-4 col-lg-3 col-form-label">Giới tính</label>
-                                        <div class="col-md-8 col-lg-9">
-                                            <select name="gender" class="form-select">
-                                                {% if profile.gender == 'Nam' %}
-                                                    <option value="Nam">Nam</option>
-                                                    <option value="Nữ">Nữ</option>
-                                                    <option value="Khác">Khác</option>    
-                                                {% elif profile.gender == 'Nữ' %}
-                                                    <option value="Nữ">Nữ</option>
-                                                    <option value="Nam">Nam</option>
-                                                    <option value="Khác">Khác</option>    
-                                                {% elif profile.gender == 'Khác' %}
-                                                    <option value="Khác">Khác</option>    
-                                                    <option value="Nam">Nam</option>
-                                                    <option value="Nữ">Nữ</option>
-                                                {% else %}
-                                                    <option value="Chọn Giới tính">Chọn Giới tính</option>   
-                                                    <option value="Nam">Nam</option>
-                                                    <option value="Nữ">Nữ</option>
-                                                    <option value="Khác">Khác</option>    
-                                                {% endif %}
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3">
-                                        <label for="Email" class="col-md-4 col-lg-3 col-form-label">Email <span class="text-danger">*</span></label>
-                                        <div class="col-md-8 col-lg-9">
-                                            <input name="email" type="email" class="form-control" value="{{ request.user.email }}">
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3">
-                                        <label for="Note" class="col-md-4 col-lg-3 col-form-label">Ghi chú</label>
-                                        <div class="col-md-8 col-lg-9">
-                                            <textarea name="note" type="text" class="form-control" rows="4">{{ profile.note }}</textarea>
-                                        </div>
-                                    </div>
-                                    <div class="text-end mt-4">
-                                        <button type="submit" class="btn btn-primary px-4 py-2" style="border-radius: 10px; font-weight: 600;">Lưu thay đổi</button>
-                                    </div>
-                                </form>
+                            <div class="mb-3">
+                                <label class="form-label" for="profile-address">Địa chỉ <span class="text-danger">*</span></label>
+                                <input id="profile-address" class="form-control {% if form_errors.address %}is-invalid{% endif %}" type="text" name="address" value="{{ form_data.address }}" maxlength="255" required data-msg-required="Nhập địa chỉ." data-msg-invalid="Địa chỉ tối đa 255 ký tự.">
+                                <div class="invalid-feedback {% if form_errors.address %}d-block{% endif %}">{{ form_errors.address }}</div>
                             </div>
-
-                            <!-- Settings Form -->
-                            <div class="tab-pane fade pt-3" id="profile-settings">
-                                
-                                <!-- <form>
-                                    <div class="row mb-3">
-                                        <label for="fullName" class="col-md-4 col-lg-3 col-form-label">Email Notifications</label>
-                                        <div class="col-md-8 col-lg-9">
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" id="changesMade" checked>
-                                                <label class="form-check-label" for="changesMade">
-                                                Changes made to your account
-                                                </label>
-                                            </div>
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" id="newProducts" checked>
-                                                <label class="form-check-label" for="newProducts">
-                                                Information on new products and services
-                                                </label>
-                                            </div>
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" id="proOffers">
-                                                <label class="form-check-label" for="proOffers">
-                                                Marketing and promo offers
-                                                </label>
-                                            </div>
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" id="securityNotify" checked disabled>
-                                                <label class="form-check-label" for="securityNotify">
-                                                Security alerts
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="text-center">
-                                        <button type="submit" class="btn btn-primary">Save Changes</button>
-                                    </div>
-                                </form> -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="birthdayInput">Ngày sinh</label>
+                                    <input id="birthdayInput" class="form-control {% if form_errors.birthday %}is-invalid{% endif %}" type="date" name="birthday" value="{{ form_data.birthday }}" data-msg-invalid="Ngày sinh chưa đúng." data-msg-future="Ngày sinh không được ở tương lai.">
+                                    <div class="invalid-feedback {% if form_errors.birthday %}d-block{% endif %}">{{ form_errors.birthday }}</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="profile-gender">Giới tính</label>
+                                    <select id="profile-gender" class="form-select {% if form_errors.gender %}is-invalid{% endif %}" name="gender">
+                                        <option value="" {% if not form_data.gender %}selected{% endif %}>Chọn giới tính</option>
+                                        <option value="Nam" {% if form_data.gender == 'Nam' %}selected{% endif %}>Nam</option>
+                                        <option value="Nữ" {% if form_data.gender == 'Nữ' %}selected{% endif %}>Nữ</option>
+                                        <option value="Khác" {% if form_data.gender == 'Khác' %}selected{% endif %}>Khác</option>
+                                    </select>
+                                    <div class="invalid-feedback {% if form_errors.gender %}d-block{% endif %}">{{ form_errors.gender }}</div>
+                                </div>
                             </div>
-
-                            <!-- Change Password Form -->
-                            <div class="tab-pane fade pt-3" id="profile-change-password">
-                                <!-- <form>
-                                    <div class="row mb-3">
-                                        <label for="currentPassword" class="col-md-4 col-lg-3 col-form-label">Current Password</label>
-                                        <div class="col-md-8 col-lg-9">
-                                            <input name="password" type="password" class="form-control" id="currentPassword">
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3">
-                                        <label for="newPassword" class="col-md-4 col-lg-3 col-form-label">New Password</label>
-                                        <div class="col-md-8 col-lg-9">
-                                            <input name="newpassword" type="password" class="form-control" id="newPassword">
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3">
-                                        <label for="renewPassword" class="col-md-4 col-lg-3 col-form-label">Re-enter New Password</label>
-                                        <div class="col-md-8 col-lg-9">
-                                            <input name="renewpassword" type="password" class="form-control" id="renewPassword">
-                                        </div>
-                                    </div>
-                                    <div class="text-center">
-                                        <button type="submit" class="btn btn-primary">Change Password</button>
-                                    </div>
-                                </form> -->
-                                <!-- End Change Password Form -->
+                            <div class="mb-3">
+                                <label class="form-label" for="profile-email">Email <span class="text-danger">*</span></label>
+                                <input id="profile-email" class="form-control {% if form_errors.email %}is-invalid{% endif %}" type="email" name="email" value="{{ form_data.email }}" required data-msg-required="Nhập email." data-msg-invalid="Email chưa đúng.">
+                                <div class="invalid-feedback {% if form_errors.email %}d-block{% endif %}">{{ form_errors.email }}</div>
                             </div>
-                        </div>
-                        <!-- End Bordered Tabs -->
+                            <div class="mb-3">
+                                <label class="form-label" for="profile-image">Ảnh đại diện</label>
+                                <input id="profile-image" class="form-control kyc-file {% if form_errors.image %}is-invalid{% endif %}" type="file" name="image" accept="image/jpeg,image/png,image/webp" {% if profile.image %}data-current="{{ profile.image.url }}"{% endif %} data-msg-invalid="Ảnh chỉ nhận PNG, JPG, WEBP.">
+                                <div class="invalid-feedback {% if form_errors.image %}d-block{% endif %}">{{ form_errors.image }}</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="profile-note">Ghi chú</label>
+                                <textarea id="profile-note" class="form-control" name="note" rows="4">{{ form_data.note }}</textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                        </form>
                     </div>
                 </div>
             </div>
-            
         </div>
     </section>
 </main>
-<!-- End #main -->
 
-
-
-<!-- Giá trị mặc định là hôm nay cho <input> ngày sinh -->
 <script>
-    const birthdayInput = document.getElementById('birthdayInput');
-    
-    if (!birthdayInput.value) {
-        const today = new Date().toISOString().split('T')[0];
-        birthdayInput.setAttribute('value', today);  // Đặt giá trị mặc định là ngày hiện tại
-    }
-</script>
+    (function () {
+        const form = document.querySelector('.profile-form');
+        if (!form) {
+            return;
+        }
+        const phone = form.querySelector('[name="phone"]');
+        const birthday = form.querySelector('[name="birthday"]');
+        const email = form.querySelector('[name="email"]');
+        const image = form.querySelector('[name="image"]');
 
+        function feedback(field, message) {
+            field.setCustomValidity(message || '');
+            field.classList.toggle('is-invalid', Boolean(message));
+            const box = field.closest('.mb-3').querySelector('.invalid-feedback');
+            if (box) {
+                box.classList.toggle('d-block', Boolean(message));
+                if (message) {
+                    box.textContent = message;
+                }
+            }
+            const upload = field.closest('.kyc-upload');
+            if (upload) {
+                upload.classList.toggle('is-invalid', Boolean(message));
+            }
+        }
+
+        function validatePhone() {
+            const value = phone.value.trim();
+            const digits = value.replace(/\D/g, '');
+            if (!value) {
+                feedback(phone, phone.dataset.msgRequired);
+            } else if (digits.length < 8 || digits.length > 15) {
+                feedback(phone, phone.dataset.msgInvalid);
+            } else {
+                feedback(phone, '');
+            }
+        }
+
+        function validateBirthday() {
+            if (!birthday.value) {
+                feedback(birthday, '');
+                return;
+            }
+            const picked = new Date(birthday.value + 'T00:00:00');
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            if (Number.isNaN(picked.getTime())) {
+                feedback(birthday, birthday.dataset.msgInvalid);
+            } else if (picked > today) {
+                feedback(birthday, birthday.dataset.msgFuture);
+            } else {
+                feedback(birthday, '');
+            }
+        }
+
+        function validateEmail() {
+            const value = email.value.trim();
+            email.setCustomValidity('');
+            if (!value) {
+                feedback(email, email.dataset.msgRequired);
+            } else if (!email.checkValidity()) {
+                feedback(email, email.dataset.msgInvalid);
+            } else {
+                feedback(email, '');
+            }
+        }
+
+        function validateImage() {
+            const file = image.files && image.files[0];
+            if (!file) {
+                feedback(image, '');
+                return;
+            }
+            const name = file.name.toLowerCase();
+            if (!/\.(jpe?g|png|webp)$/.test(name)) {
+                feedback(image, image.dataset.msgInvalid);
+            } else {
+                feedback(image, '');
+            }
+        }
+
+        function validateRequired(field) {
+            const value = field.value.trim();
+            const limit = field.maxLength > 0 ? field.maxLength : 0;
+            if (!value) {
+                feedback(field, field.dataset.msgRequired);
+            } else if (limit && value.length > limit) {
+                feedback(field, field.dataset.msgInvalid);
+            } else {
+                feedback(field, '');
+            }
+        }
+
+        phone.addEventListener('input', validatePhone);
+        birthday.addEventListener('input', validateBirthday);
+        email.addEventListener('input', validateEmail);
+        image.addEventListener('change', validateImage);
+        form.querySelectorAll('[data-msg-required]').forEach(function (field) {
+            if (field !== phone && field !== email) {
+                field.addEventListener('input', function () {
+                    validateRequired(field);
+                });
+            }
+        });
+
+        form.addEventListener('submit', function (event) {
+            validateRequired(form.querySelector('[name="fullname"]'));
+            validateRequired(form.querySelector('[name="address"]'));
+            validatePhone();
+            validateEmail();
+            validateBirthday();
+            validateImage();
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                form.classList.add('was-validated');
+            }
+        });
+    })();
+</script>
 {% endblock content %}

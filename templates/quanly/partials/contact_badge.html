@@ -1,0 +1,9 @@
+{% load custom_tags %}
+<li class="nav-item me-1 me-md-2" id="contact-badge" hx-get="{% url 'quanly:contact_badge' %}" hx-trigger="every 30s" hx-swap="outerHTML">
+    <a class="nav-link nav-icon {% if request.path|strip_slashes == 'quan-ly/lien-he' %}active{% endif %}" href="{% url 'quanly:contact_view' %}" title="Liên hệ cần xử lý">
+        <i class="bi bi-bell"></i>
+        {% if unread_contacts_count > 0 %}
+        <span class="badge bg-danger badge-number">{{ unread_contacts_count }}</span>
+        {% endif %}
+    </a>
+</li>

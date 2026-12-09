@@ -1,13 +1,12 @@
+{% load custom_tags %}
 <div id="subsubject-list-container">
 
-    <!-- Subject List -->
-    <div class="col-12" >
-        <div class="card recent-sales overflow-auto" >
+    <!-- SubSubject List -->
+    <div class="col-12">
+        <div class="card recent-sales overflow-auto">
             <div class="card-body">
                 <div class="d-flex justify-content-between">
-                    <h5 class="card-title">Chủ Đề Phụ 
-                        <!-- <span>| Gần đây</span> -->
-                    </h5>
+                    <h5 class="card-title">Chủ đề phụ</h5>
                     <a type="button" class="card-title"
                         hx-get="{% url 'quanly:add_subsubject' %}" hx-target="#dialog">
                         <i class="bi bi-plus-circle"></i> Thêm chủ đề phụ
@@ -17,20 +16,18 @@
                     <table class="table table-borderless table-hover align-middle">
                         <thead>
                             <tr>
-                                <th>Chủ đề</th>
-                                <th>Chủ đề phụ</th>
-                                <!-- <th class="text-center">Số sản phẩm</th> -->
+                                {% sort_th 'subject' "Chủ đề" %}
+                                {% sort_th 'title' "Chủ đề phụ" %}
                                 <th class="text-center">Sửa</th>
                             </tr>
-                            </thead>
+                        </thead>
                         <tbody>
                             {% for subsubject in page_obj_subsubject %}
                             <tr id="subsubject-{{subsubject.id}}">
                                 <td>{{subsubject.subject.get_icon}} {{subsubject.subject.title}}</td>
                                 <td>{{subsubject.get_icon}} {{subsubject.title}}</td>
-                                <!-- <td class="text-center">{{subsubject.posts.count}}</td> -->
-                                <td class="text-center"> 
-                                    <a  style="cursor: pointer;" class="link-primary"
+                                <td class="text-center">
+                                    <a style="cursor: pointer;" class="link-primary"
                                         hx-get="{% url 'quanly:edit_subsubject' subsubject.id %}"
                                         hx-target="#dialog">
                                         <i class="bi bi-pencil-square"></i>
@@ -40,7 +37,7 @@
                             {% endfor %}
                         </tbody>
                     </table>
-                </div>    
+                </div>
             </div>
         </div>
     </div>

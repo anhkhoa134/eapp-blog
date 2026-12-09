@@ -7,13 +7,10 @@ from . import views
 app_name = 'quanly'
 
 urlpatterns = [
-   path('quanly/', RedirectView.as_view(pattern_name='quanly:dashboard', permanent=False), name='legacy_dashboard_redirect'),
+   path('quanly/', RedirectView.as_view(pattern_name='quanly:post_view', permanent=False), name='legacy_dashboard_redirect'),
    path('quanly/<path:remaining>', RedirectView.as_view(url='/quan-ly/%(remaining)s', permanent=False, query_string=True), name='legacy_quanly_redirect'),
 
-   path('quan-ly/', views.dashboard, name='dashboard'),
-   # path('quan-ly/', views.post_view, name='dashboard'),
-   path('quan-ly/thang-nay/', views.dashboard, name='dashboard_thangnay'),
-   path('quan-ly/toan-thoi-gian/', views.fulltime, name='fulltime'),
+   path('quan-ly/', RedirectView.as_view(pattern_name='quanly:post_view', permanent=False), name='dashboard'),
    path('quan-ly/thong-tin-tai-khoan/', views.profile_quanly, name='profile_quanly'),
 
    ############# Product, Category #############
@@ -106,8 +103,10 @@ urlpatterns = [
 
    ############# Contact #############
    path('quan-ly/lien-he/', views.contact_view, name='contact_view'),
+   path('quan-ly/lien-he/badge/', views.contact_badge, name='contact_badge'),
    path('quan-ly/lien-he/danh-sach/', views.contact_list, name='contact_list'),
    path('quan-ly/lien-he/xoa/<int:id>/', views.delete_contact, name='delete_contact'),
+   path('quan-ly/lien-he/xoa-hang-loat/', views.bulk_delete_contacts, name='bulk_delete_contacts'),
 
    ############# Email #############
    path('quan-ly/email/', views.email_view, name='email_view'),

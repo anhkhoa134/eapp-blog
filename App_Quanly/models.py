@@ -86,7 +86,14 @@ class QuanlyMenuConfig(models.Model):
 
     @property
     def any_content(self):
-        return self.show_post or self.show_subject or self.show_comment
+        return (
+            self.show_post or self.show_subject or self.show_comment
+            or self.show_contact or self.show_email
+        )
+
+    @property
+    def any_system_menu(self):
+        return True
 
     @property
     def any_system(self):

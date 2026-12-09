@@ -1,0 +1,50 @@
+<form class="modal-content" hx-post="{% url 'quanly:bulk_delete_contacts' %}" hx-headers='{"X-CSRFToken":"{{ csrf_token }}"}'>
+    <div class="modal-header">
+        <h5 class="modal-title">Xoá Hàng Loạt Liên Hệ</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+    </div>
+
+    <div class="modal-body">
+        {% for c in contacts %}
+            <input type="hidden" name="contact_ids" value="{{ c.id }}">
+        {% endfor %}
+
+        <p class="mb-3">Bạn có chắc chắn muốn xoá <b>{{ count }}</b> liên hệ đã chọn?</p>
+
+        {% if count > 0 %}
+        <div class="table-responsive mb-3" style="max-height: 220px; overflow-y: auto;">
+            <table class="table table-borderless table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Họ tên</th>
+                        <th>Điện thoại</th>
+                        <th>Ngày</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in contacts %}
+                    <tr>
+                        <td class="fw-semibold">{{ c.name }}</td>
+                        <td>{{ c.phone }}</td>
+                        <td class="text-muted small">{{ c.created_at|date:"H:i d-m-Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="text-muted small mb-0">
+            Nhấn <b>Xóa</b> để xoá vĩnh viễn các liên hệ này.
+        </p>
+        {% else %}
+        <p class="text-muted mb-0">Chưa có liên hệ nào được chọn.</p>
+        {% endif %}
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+        <span class="flex-grow-1"></span>
+        {% if count > 0 %}
+        <button type="submit" class="btn btn-danger">Xóa</button>
+        {% endif %}
+    </div>
+</form>

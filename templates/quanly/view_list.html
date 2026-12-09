@@ -1,23 +1,28 @@
+{% load custom_tags %}
 <div id="view-list-container">
     <div class="col-12">
         <div class="card recent-sales overflow-auto">
             <div class="card-body">
                 <div class="d-flex justify-content-between">
-                    <h5 class="card-title">Truy cập</h5>
+                    <h5 class="card-title">Lượt truy cập</h5>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-borderless table-hover text-center align-middle">
                         <thead>
                             <tr>
-                                <th>URL</th>
-                                <th>Số lượt truy cập</th>
+                                {% sort_th 'path' "Trang" 'text-start' %}
+                                {% sort_th 'view_count' "Số lượt truy cập" %}
                             </tr>
                         </thead>
                         <tbody>
                             {% for page_view in page_obj_view %}
                             <tr>
-                                <td>{{ page_view.path }}</td>
+                                <td class="text-start">{{ page_view.path }}</td>
                                 <td>{{ page_view.view_count }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="2" class="text-muted py-4">Chưa có dữ liệu truy cập.</td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -26,5 +31,6 @@
             </div>
         </div>
     </div>
+
     {% include 'quanly/pagination.html' with page_obj=page_obj_view %}
 </div>

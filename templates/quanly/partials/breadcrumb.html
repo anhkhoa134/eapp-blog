@@ -1,0 +1,19 @@
+<div class="pagetitle">
+    <h1>{{ title }}</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'quanly:post_view' %}">Quản lý</a></li>
+            {% if parent %}
+                {% if parent_url %}
+                    <li class="breadcrumb-item"><a href="{{ parent_url }}">{{ parent }}</a></li>
+                {% else %}
+                    <li class="breadcrumb-item">{{ parent }}</li>
+                {% endif %}
+            {% endif %}
+            {% if current %}
+                <li class="breadcrumb-item active">{{ current }}</li>
+            {% endif %}
+        </ol>
+    </nav>
+</div>
+<!-- End Page Title -->

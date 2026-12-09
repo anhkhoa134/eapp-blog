@@ -1,91 +1,239 @@
+{% load custom_tags %}
 <div id="contact-list-container">
-
-    <!-- Filter Form -->
-    <!-- <div class="col-12">
-        <form hx-get="{% url 'quanly:contact_list' %}" hx-target="#contact-list-container"> 
-            <div class="row">
-                <div class="col-lg-5 col-md-6">
-                    <div class="d-flex justify-content-between">
-                        {{form.category}}
-                        {{form.is_stock}}
-                    </div>
-                </div>
-
-                <div class="col-lg-5 col-md-6">
-                    <div class="d-flex justify-content-between">
-                        <select name="sort_by" class="form-select">
-                            <option value="-id" {% if request.GET.sort_by == '-id' %}selected{% endif %}>Sản phẩm mới nhất</option>
-                            <option value="id" {% if request.GET.sort_by == 'id' %}selected{% endif %}>Sản phẩm cũ nhất</option>
-                            <option value="name_asc" {% if request.GET.sort_by == 'name_asc' %}selected{% endif %}>Tên: A -> Z</option>
-                            <option value="name_desc" {% if request.GET.sort_by == 'name_desc' %}selected{% endif %}>Tên: Z -> A</option>
-                            <option value="price_asc" {% if request.GET.sort_by == 'price_asc' %}selected{% endif %}>Giá tăng dần</option>
-                            <option value="price_desc" {% if request.GET.sort_by == 'price_desc' %}selected{% endif %}>Giá giảm dần</option>
-                        </select>    
-
-                    </div>
-                </div>
-
-                <div class="col-lg-2 col-md-6">
-                    <div class="d-flex justify-content-end">
-                        <input type="submit" value="Lọc" class="btn btn-primary me-2">
-                        <a class="btn btn-secondary" href="{% url 'quanly:contact_view' %}">Hủy</a>
-                    </div>
-                </div>
-        
-            </div>
-        </form>
-    </div>
-    <br> -->
 
     <!-- Contact List -->
     <div class="col-12">
         <div class="card recent-sales overflow-auto">
             <div class="card-body">
-                <div class="d-flex justify-content-between">
+                <div class="d-flex justify-content-between align-items-center">
                     <h5 class="card-title">Liên hệ</h5>
-                    
-                    <a type="button" class="card-title" href="{% url 'quanly:profile_quanly' %}">
-                        <i class="bi bi-pencil-square"></i> Email quản lý: <span class="fw-bold">{{ profile.email }}</span>
-                    </a>
+
+                    <div class="d-flex gap-2 align-items-center flex-wrap">
+                        <!-- Nút Chọn hàng loạt -->
+                        <button type="button" class="card-title" id="btn-toggle-bulk" onclick="enableBulkMode()">
+                            <i class="bi bi-check2-square"></i> Chọn hàng loạt
+                        </button>
+
+                        <!-- Thanh công cụ khi mở chế độ Chọn hàng loạt -->
+                        <div id="bulk-toolbar" class="d-none gap-2 align-items-center">
+                            <button type="button" class="card-title btn-danger" id="btn-bulk-delete"
+                                    disabled
+                                    hx-get="{% url 'quanly:bulk_delete_contacts' %}"
+                                    hx-target="#dialog"
+                                    hx-include="#bulk-contact-form">
+                                <i class="bi bi-trash"></i><span>Xoá hàng loạt (<span id="bulk-count">0</span>)</span>
+                            </button>
+                            <button type="button" class="card-title btn-secondary" id="btn-cancel-bulk" onclick="disableBulkMode()">
+                                <i class="bi bi-x-lg"></i> Hủy
+                            </button>
+                        </div>
+
+                        <!-- Email quản lý -->
+                        <a type="button" class="card-title" href="{% url 'quanly:profile_quanly' %}">
+                            <i class="bi bi-pencil-square"></i> Email quản lý: <span class="fw-bold">{{ profile.email }}</span>
+                        </a>
+                    </div>
                 </div>
 
-                <div class="table-responsive">
-                    <table class="table table-borderless table-hover text-center align-middle">
-                        <thead>
-                            <tr>
-                                <th>Họ tên</th>
-                                <th>Điện thoại</th>
-                                <th>Email</th>
-                                <th>Nội dung</th>
-                                <th>Ngày</th>
-                                <th>Xoá</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for contact in page_obj_contact %}
-                            <tr id="contact-{{contact.id}}">
-                                <td>{{ contact.name }}</td>
-                                <td><a href="tel:{{ contact.phone }}">{{ contact.phone }}</a></td>
-                                <td><a href="mailto:{{ contact.email }}">{{ contact.email }}</a></td>
-                                <td>{{ contact.message|truncatechars:20 }}</td>
-                                <td>{{ contact.created_at|date:"H:i d-m-Y" }}</td>
-                                <td>
-                                    <a style="cursor: pointer;" class="link-danger"
-                                        hx-get="{% url 'quanly:delete_contact' contact.id %}"
-                                        hx-target="#dialog"> 
-                                        <i class="bi bi-trash"></i>
-                                    </a>
-                                </td> 
-                            </tr> 
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+                <form id="bulk-contact-form">
+                    <div class="table-responsive">
+                        <table class="table table-borderless table-hover text-center align-middle" id="contact-table">
+                            <thead>
+                                <tr>
+                                    <th class="bulk-col d-none text-center" style="width: 48px;">
+                                        <input type="checkbox" class="form-check-input" id="check-all-contacts" title="Chọn tất cả" onchange="toggleAllContacts(this)">
+                                    </th>
+                                    {% sort_th 'name' "Họ tên" %}
+                                    {% sort_th 'phone' "Điện thoại" %}
+                                    {% sort_th 'email' "Email" %}
+                                    {% sort_th 'message' "Nội dung" %}
+                                    {% sort_th 'created_at' "Ngày" %}
+                                    <th>Xoá</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for contact in page_obj_contact %}
+                                <tr id="contact-{{contact.id}}">
+                                    <td class="bulk-col d-none text-center">
+                                        <input type="checkbox" name="contact_ids" value="{{ contact.id }}" class="form-check-input contact-checkbox" onchange="onContactCheckChange()">
+                                    </td>
+                                    <td>{{ contact.name }}</td>
+                                    <td><a href="tel:{{ contact.phone }}">{{ contact.phone }}</a></td>
+                                    <td><a href="mailto:{{ contact.email }}">{{ contact.email }}</a></td>
+                                    <td>{{ contact.message|truncatechars:20 }}</td>
+                                    <td>{{ contact.created_at|date:"H:i d-m-Y" }}</td>
+                                    <td>
+                                        <a style="cursor: pointer;" class="link-danger"
+                                            hx-get="{% url 'quanly:delete_contact' contact.id %}"
+                                            hx-target="#dialog">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-muted py-4">Chưa có liên hệ nào.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 
     <!-- Pagination -->
     {% include 'quanly/pagination.html' with page_obj=page_obj_contact %}
+
+    <script>
+    window.enableBulkMode = function() {
+        const btnToggle = document.getElementById('btn-toggle-bulk');
+        const toolbar = document.getElementById('bulk-toolbar');
+        const bulkCols = document.querySelectorAll('.bulk-col');
+
+        if (btnToggle) {
+            btnToggle.classList.add('d-none');
+            btnToggle.style.setProperty('display', 'none', 'important');
+        }
+        if (toolbar) {
+            toolbar.classList.remove('d-none');
+            toolbar.style.setProperty('display', 'inline-flex', 'important');
+        }
+        bulkCols.forEach(col => {
+            col.classList.remove('d-none');
+            col.style.removeProperty('display');
+        });
+        window.onContactCheckChange();
+    };
+
+    window.disableBulkMode = function() {
+        const btnToggle = document.getElementById('btn-toggle-bulk');
+        const toolbar = document.getElementById('bulk-toolbar');
+        const bulkCols = document.querySelectorAll('.bulk-col');
+        const checkAll = document.getElementById('check-all-contacts');
+        const checkboxes = document.querySelectorAll('.contact-checkbox');
+
+        if (btnToggle) {
+            btnToggle.classList.remove('d-none');
+            btnToggle.style.removeProperty('display');
+        }
+        if (toolbar) {
+            toolbar.classList.add('d-none');
+            toolbar.style.setProperty('display', 'none', 'important');
+        }
+        bulkCols.forEach(col => {
+            col.classList.add('d-none');
+            col.style.setProperty('display', 'none', 'important');
+        });
+        if (checkAll) {
+            checkAll.checked = false;
+            checkAll.indeterminate = false;
+        }
+        checkboxes.forEach(cb => {
+            cb.checked = false;
+            cb.closest('tr')?.classList.remove('row-selected');
+        });
+        window.onContactCheckChange();
+    };
+
+    window.toggleAllContacts = function(master) {
+        const checkboxes = document.querySelectorAll('.contact-checkbox');
+        checkboxes.forEach(cb => {
+            cb.checked = master.checked;
+            const tr = cb.closest('tr');
+            if (tr) {
+                if (master.checked) tr.classList.add('row-selected');
+                else tr.classList.remove('row-selected');
+            }
+        });
+        window.onContactCheckChange();
+    };
+
+    window.onContactCheckChange = function() {
+        const checkboxes = document.querySelectorAll('.contact-checkbox');
+        const checked = document.querySelectorAll('.contact-checkbox:checked');
+        const count = checked.length;
+        const btnDelete = document.getElementById('btn-bulk-delete');
+        const countSpan = document.getElementById('bulk-count');
+        const checkAll = document.getElementById('check-all-contacts');
+
+        if (countSpan) countSpan.textContent = count;
+        if (btnDelete) {
+            btnDelete.disabled = (count === 0);
+        }
+        if (checkAll && checkboxes.length > 0) {
+            checkAll.checked = (count === checkboxes.length);
+            checkAll.indeterminate = (count > 0 && count < checkboxes.length);
+        }
+
+        checkboxes.forEach(cb => {
+            const tr = cb.closest('tr');
+            if (tr) {
+                if (cb.checked) tr.classList.add('row-selected');
+                else tr.classList.remove('row-selected');
+            }
+        });
+    };
+
+    if (!window._bulkRowClickAttached) {
+        window._bulkRowClickAttached = true;
+        document.addEventListener('click', function(e) {
+            const tr = e.target.closest('#contact-table tbody tr');
+            if (!tr) return;
+            const toolbar = document.getElementById('bulk-toolbar');
+            const isBulkActive = toolbar && !toolbar.classList.contains('d-none');
+            if (!isBulkActive) return;
+            if (e.target.closest('a, button, input[type="checkbox"]')) return;
+            const cb = tr.querySelector('.contact-checkbox');
+            if (cb) {
+                cb.checked = !cb.checked;
+                window.onContactCheckChange();
+            }
+        });
+    }
+    </script>
+
+    <style>
+    #btn-bulk-delete {
+        background-color: #ef4444 !important;
+        color: #ffffff !important;
+        border: none !important;
+        font-size: 13.5px !important;
+        font-weight: 600 !important;
+        padding: 8px 14px !important;
+        border-radius: 10px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        transition: all 0.2s ease !important;
+        cursor: not-allowed !important;
+        opacity: 0.65 !important;
+        margin-bottom: 0 !important;
+    }
+
+    #btn-bulk-delete, #btn-bulk-delete * {
+        color: #ffffff !important;
+    }
+
+    #btn-bulk-delete:not(:disabled) {
+        background-color: #dc2626 !important;
+        color: #ffffff !important;
+        cursor: pointer !important;
+        opacity: 1 !important;
+        box-shadow: 0 3px 8px rgba(220, 38, 38, 0.25) !important;
+    }
+
+    #btn-bulk-delete:not(:disabled):hover {
+        background-color: #b91c1c !important;
+        color: #ffffff !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 5px 14px rgba(220, 38, 38, 0.35) !important;
+    }
+
+    #btn-toggle-bulk.d-none {
+        display: none !important;
+    }
+    </style>
 
 </div>

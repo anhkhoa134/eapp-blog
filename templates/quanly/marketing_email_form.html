@@ -1,16 +1,16 @@
 <form class="modal-content" hx-post="{{ request.path }}" hx-headers='{"X-CSRFToken":"{{ csrf_token }}"}'>
     <div class="modal-header">
         <h5 class="modal-title">Gửi Email Marketing</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
     </div>
     <div class="modal-body">
         <div class="mb-3">
             <label for="subject" class="form-label">Tiêu đề</label>
-            <input type="text" class="form-control" id="subject" name="subject" placeholder="Khuyến mãi từ eApp Blog">
+            <input type="text" class="form-control" id="subject" name="subject" placeholder="Bản tin từ eApp Blog">
         </div>
         <div class="mb-3">
             <label for="recipients" class="form-label">Danh sách email nhận (phân tách bằng dấu phẩy)</label>
-            <input type="text" class="form-control" id="recipients" name="recipients" placeholder="email1@example.com, email2@example.com">
+            <textarea class="form-control" id="recipients" name="recipients" rows="3" required placeholder="email1@example.com, email2@example.com">{{ recipients }}</textarea>
         </div>
         <div class="mb-3">
             <label for="message" class="form-label">Nội dung</label>
