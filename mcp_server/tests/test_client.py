@@ -7,10 +7,10 @@ from blog_mcp.client import ApiError, normalize_base_url, page_number, simplify_
 
 
 @pytest.mark.parametrize('raw, expected', [
-    ('https://shop.vn', 'https://shop.vn/api/v1'),
-    ('https://shop.vn/', 'https://shop.vn/api/v1'),
-    ('https://shop.vn/api/v1', 'https://shop.vn/api/v1'),
-    ('https://shop.vn/api/v1/', 'https://shop.vn/api/v1'),
+    ('https://blog.vn', 'https://blog.vn/api/v1'),
+    ('https://blog.vn/', 'https://blog.vn/api/v1'),
+    ('https://blog.vn/api/v1', 'https://blog.vn/api/v1'),
+    ('https://blog.vn/api/v1/', 'https://blog.vn/api/v1'),
     ('http://127.0.0.1:8000', 'http://127.0.0.1:8000/api/v1'),
 ])
 def test_normalize_base_url(raw, expected):
@@ -19,7 +19,7 @@ def test_normalize_base_url(raw, expected):
 
 def test_normalize_base_url_rejects_non_http():
     with pytest.raises(ApiError):
-        normalize_base_url('shop.vn')
+        normalize_base_url('blog.vn')
 
 
 def test_page_number_from_drf_links():
@@ -79,7 +79,7 @@ async def test_429_mentions_retry_after(api):
 
 async def test_validation_error_lists_fields(api):
     api.post('/posts/').respond(400, json={'title': ['Bài viết với Title đã tồn tại.'], 'subject': ['Invalid pk.']})
-    message = await call_error('create_post_draft', {'title': 'Trùng'})
+    message = await call_error('create_post_draft', {'title': 'Trùng', 'subject': 1})
     assert 'Validation error (400)' in message
     assert 'title: Bài viết với Title đã tồn tại.' in message
     assert 'subject: Invalid pk.' in message
@@ -101,7 +101,7 @@ async def test_connection_error(api):
 
 async def test_timeout_warns_about_duplicates(api):
     api.post('/posts/').mock(side_effect=httpx.ReadTimeout('slow'))
-    message = await call_error('create_post_draft', {'title': 'Bài mới'})
+    message = await call_error('create_post_draft', {'title': 'Bài mới', 'subject': 1})
     assert 'Timed out' in message
     assert 'before retrying a create call' in message
 

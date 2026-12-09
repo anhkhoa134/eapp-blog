@@ -1,8 +1,8 @@
-# blog-mcp — MCP server cho REST API của cửa hàng
+# blog-mcp — MCP server cho REST API của eApp Blog
 
 Bọc REST API `/api/v1/` (xem [`docs/features/9_rest_api.md`](../docs/features/9_rest_api.md)) thành các tool
-MCP để Claude (Claude Code, Claude Desktop) hoặc agent khác gọi trực tiếp: viết bài blog nháp, đăng sản phẩm
-nháp, trả lời bình luận/đánh giá. Quy trình mẫu và quy tắc an toàn cho agent:
+MCP để Claude (Claude Code, Claude Desktop) hoặc agent khác gọi trực tiếp: viết bài blog nháp (kèm nội dung
+Markdown/HTML và ảnh), trả lời bình luận của người đọc. Quy trình mẫu và quy tắc an toàn cho agent:
 [`docs/features/10_agent_workflows.md`](../docs/features/10_agent_workflows.md).
 
 - SDK Python chính thức `mcp==2.3.0` (`MCPServer` — tên mới của `FastMCP` từ mcp 2.x), `httpx`, chạy qua **stdio**.
@@ -38,18 +38,20 @@ Trên server Django (mỗi agent một user, không dùng `quanly`):
 ```bash
 python manage.py setup_api_groups
 python manage.py create_agent_token agent-blog --groups api_blog_writer api_moderator
-python manage.py create_agent_token agent-shop --groups api_shop_writer
 ```
 
+Hoặc tạo agent và token ở trang quản lý **Agent / API** (`/quan-ly/agent-api/`); hộp thoại token hiện sẵn
+hai dòng `BLOG_API_BASE_URL=…` và `BLOG_API_TOKEN=…` để dán vào cấu hình bên dưới.
+
 Token chỉ in **một lần**. Mất/lộ: `create_agent_token agent-blog --rotate`. Quyền xuất bản
-(`App_Post.publish_post`, `App_Product.publish_product`) **không** nằm trong group nào — chỉ cấp tay trong Django
+(`App_Post.publish_post`) **không** nằm trong group nào — chỉ cấp tay trong Django
 admin khi thật sự muốn agent tự xuất bản. Chi tiết: `docs/features/9_rest_api.md` mục 1 và 3.
 
 ## 3. Cấu hình
 
 | Biến | Ví dụ | Ghi chú |
 |---|---|---|
-| `BLOG_API_BASE_URL` | `https://shop.example.com` | Gốc website; có hay không có `/api/v1` ở cuối đều được |
+| `BLOG_API_BASE_URL` | `https://blog.example.com` | Gốc website; có hay không có `/api/v1` ở cuối đều được |
 | `BLOG_API_TOKEN` | `9f1c…` | Token từ `create_agent_token` (header `Authorization: Token …`) |
 
 Thiếu biến nào thì server vẫn khởi động, nhưng mọi tool trả lỗi giải thích cách đặt.
@@ -57,10 +59,10 @@ Thiếu biến nào thì server vẫn khởi động, nhưng mọi tool trả l�
 ### Claude Code
 
 ```bash
-claude mcp add ecom \
-  --env BLOG_API_BASE_URL=https://shop.example.com \
+claude mcp add eapp-blog \
+  --env BLOG_API_BASE_URL=https://blog.example.com \
   --env BLOG_API_TOKEN=<token> \
-  -- /đường/dẫn/tới/ecom_final/mcp_server/.venv/bin/blog-mcp
+  -- /đường/dẫn/tới/eapp-blog/mcp_server/.venv/bin/blog-mcp
 ```
 
 Hoặc file `.mcp.json` ở thư mục dự án (đừng commit token — `${BLOG_API_TOKEN}` lấy từ biến môi trường của shell):
@@ -68,10 +70,10 @@ Hoặc file `.mcp.json` ở thư mục dự án (đừng commit token — `${BLO
 ```json
 {
   "mcpServers": {
-    "ecom": {
-      "command": "/đường/dẫn/tới/ecom_final/mcp_server/.venv/bin/blog-mcp",
+    "eapp-blog": {
+      "command": "/đường/dẫn/tới/eapp-blog/mcp_server/.venv/bin/blog-mcp",
       "env": {
-        "BLOG_API_BASE_URL": "https://shop.example.com",
+        "BLOG_API_BASE_URL": "https://blog.example.com",
         "BLOG_API_TOKEN": "${BLOG_API_TOKEN}"
       }
     }
@@ -87,10 +89,10 @@ Hoặc file `.mcp.json` ở thư mục dự án (đừng commit token — `${BLO
 ```json
 {
   "mcpServers": {
-    "ecom": {
-      "command": "/đường/dẫn/tới/ecom_final/mcp_server/.venv/bin/blog-mcp",
+    "eapp-blog": {
+      "command": "/đường/dẫn/tới/eapp-blog/mcp_server/.venv/bin/blog-mcp",
       "env": {
-        "BLOG_API_BASE_URL": "https://shop.example.com",
+        "BLOG_API_BASE_URL": "https://blog.example.com",
         "BLOG_API_TOKEN": "<token>"
       }
     }
@@ -106,40 +108,31 @@ Khởi động lại Claude Desktop, rồi hỏi "gọi whoami" để kiểm tra
 |---|---|---|
 | Tài khoản | `whoami` | `GET /me/` |
 | Blog | `list_subjects` | `GET /subjects/` (gộp mọi trang) |
-| | `list_posts` | `GET /posts/` (`status, subject, q, updated_after`) |
+| | `list_posts` | `GET /posts/` (`status` = draft/scheduled/published, `subject, q, updated_after`) |
 | | `get_post` | `GET /posts/{id}/` |
-| | `create_post_draft` | `POST /posts/` (+ `PATCH /posts/{id}/` multipart nếu ảnh là file cục bộ) |
+| | `create_post_draft` | `POST /posts/` (có thể kèm `content_markdown`/`content_html`; + `PATCH /posts/{id}/` multipart nếu ảnh là file cục bộ) |
 | | `update_post` | `PATCH /posts/{id}/` |
 | | `set_post_content` | `PUT /posts/{id}/content/` |
 | | `upload_media` | `POST /media/` (multipart `file`) |
 | | `publish_post` / `unpublish_post` | `POST /posts/{id}/publish/` / `unpublish/` |
-| Kiểm duyệt | `list_unread_comments` | `GET /comments/?is_read=false` |
+| Bình luận | `list_unread_comments` | `GET /comments/?is_read=false` |
 | | `reply_comment` | `POST /comments/{id}/replies/` (+ `PATCH` `is_read=true`) |
 | | `mark_comment_read` | `PATCH /comments/{id}/` |
-| | `list_reviews` | `GET /reviews/` (`rating__lte, rating__gte, product, replied, created_after`) |
-| | `reply_review` | `POST /reviews/{id}/reply/` (rỗng = xoá trả lời) |
-| Sản phẩm | `list_categories`, `list_attributes` | `GET /categories/`, `GET /attributes/` (gộp mọi trang) |
-| | `create_attribute` | `POST /attributes/` |
-| | `list_products` | `GET /products/` (`status, category, subcategory, q, updated_after, is_stock`) |
-| | `get_product` | `GET /products/{id}/` |
-| | `create_product_draft` | `POST /products/` (có thể kèm `variants`; + `PATCH` multipart nếu ảnh là file) |
-| | `update_product` | `PATCH /products/{id}/` |
-| | `add_product_variant` / `update_product_variant` | `POST /products/{id}/variants/` / `PATCH …/variants/{vid}/` |
-| | `upload_product_photos` | `POST /products/{id}/photos/` (mỗi ảnh một request, multipart `photo`) |
-| | `set_product_specification` | `PUT /products/{id}/specifications/{1..4}/` |
-| | `publish_product` / `unpublish_product` | `POST /products/{id}/publish/` / `unpublish/` |
 
-Không có tool xoá (API không có DELETE bài viết/sản phẩm/bình luận).
+Không có tool xoá (API không có DELETE bài viết/bình luận).
 
 Quy ước:
 
 - **Danh sách** trả `{count, page, next_page, previous_page, results}` (số trang thay vì URL); `page_size` tối đa 100.
-- **Ảnh** (`image`, `sources`, `source`): đường dẫn file cục bộ hoặc URL http(s). Với ảnh chính của bài/sản phẩm,
+- **Ảnh** (`image`, `source`): đường dẫn file cục bộ hoặc URL http(s). Với ảnh chính của bài,
   URL được gửi nguyên dạng `image_url` để server tự tải (server chỉ nhận https, host công khai); file cục bộ được
-  upload multipart sau khi tạo. Với `upload_media`/`upload_product_photos`, MCP server tự tải URL rồi upload
-  (chỉ nhận `Content-Type: image/*`, tối đa 10 MB; token cửa hàng không bị gửi tới host ảnh).
-- **Ngôn ngữ**: trường gốc là tiếng Việt; bản dịch qua `translations` với khoá `en`, `zh-hans`.
-- **Tham số lạ bị từ chối** (vd. `status` cho `update_post`) để agent không tưởng nhầm là đã gửi được.
+  upload multipart sau khi tạo. Với `upload_media`, MCP server tự tải URL rồi upload
+  (chỉ nhận `Content-Type: image/*`, tối đa 10 MB; token của blog không bị gửi tới host ảnh).
+- **Nội dung**: một ngôn ngữ (tiếng Việt), gửi `content_markdown` **hoặc** `content_html`, không cả hai. Server
+  lọc HTML theo danh sách cho phép; Markdown hỗ trợ khối code, callout `> [!NOTE]`, link YouTube/Vimeo thành video.
+- **Subject bắt buộc** khi tạo bài (lấy id từ `list_subjects`); `external_id` chỉ đặt khi tạo, gửi lại cùng
+  `external_id` trả về bài đã có thay vì tạo trùng.
+- **Tham số lạ bị từ chối** (vd. `status` cho `update_post`, `translations`) để agent không tưởng nhầm là đã gửi được.
 - **Lỗi** trả `is_error` với thông điệp kèm gợi ý: 400 (liệt kê trường sai), 401 (token), 403 (thiếu quyền —
   đừng thử lại, báo người), 404, 429 (`Retry-After`), 5xx/timeout (kiểm tra đã tạo chưa trước khi thử lại).
 

@@ -15,6 +15,7 @@ docs/*
 !docs/SEO-GUIDE-SKILL.md
 !docs/GOOGLE-LOGIN-SETUP.md
 !docs/APP-REFACTOR.md
+!docs/features/
 logs/
 temp/
 backup/

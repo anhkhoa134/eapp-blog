@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "blog-mcp"
 version = "0.1.0"
-description = "MCP server for the ecom_final REST API (blog, products, comments, reviews)"
+description = "MCP server for the eApp Blog REST API (blog posts, comments)"
 requires-python = ">=3.11"
 dependencies = [
     "mcp==2.3.0",

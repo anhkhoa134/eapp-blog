@@ -62,30 +62,3 @@ async def test_mark_comment_unread(api):
     route = api.patch('/comments/9/').respond(200, json=COMMENT)
     await call_ok('mark_comment_read', {'comment_id': 9, 'is_read': False})
     assert json_body(route) == {'is_read': False}
-
-
-async def test_list_reviews_filters(api):
-    route = api.get('/reviews/').respond(200, json=page([], path='/reviews/'))
-    await call_ok('list_reviews', {
-        'rating_lte': 3, 'rating_gte': 1, 'product': 4, 'replied': False, 'created_after': '2026-12-01T00:00:00',
-    })
-    assert dict(route.calls.last.request.url.params) == {
-        'rating__lte': '3', 'rating__gte': '1', 'product': '4', 'replied': 'false',
-        'created_after': '2026-12-01T00:00:00', 'page': '1', 'page_size': '20',
-    }
-
-
-async def test_list_reviews_rating_range(api):
-    assert 'rating_lte' in await call_error('list_reviews', {'rating_lte': 6})
-
-
-@pytest.mark.parametrize('content', ['Cảm ơn anh, shop sẽ kiểm tra lại đơn.', ''])
-async def test_reply_review(api, content):
-    route = api.post('/reviews/3/reply/').respond(200, json={'id': 3, 'reply_content': content})
-    await call_ok('reply_review', {'review_id': 3, 'content': content})
-    assert json_body(route) == {'content': content}
-
-
-async def test_reply_review_not_found(api):
-    api.post('/reviews/404/reply/').respond(404, json={'detail': 'Not found.'})
-    assert 'Not found (404)' in await call_error('reply_review', {'review_id': 404, 'content': 'x'})

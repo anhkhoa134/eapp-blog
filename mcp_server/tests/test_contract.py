@@ -20,10 +20,10 @@ async def test_tool_descriptions_and_publish_warnings():
     tools = {tool.name: tool for tool in await server.mcp.list_tools()}
     for tool in tools.values():
         assert tool.description and len(tool.description) > 20, tool.name
-    for name in ('publish_post', 'publish_product'):
+    for name in ('publish_post',):
         assert 'human' in tools[name].description and 'permission' in tools[name].description
         assert tools[name].annotations.destructive_hint is True
-    for name in ('list_posts', 'get_product', 'whoami'):
+    for name in ('list_posts', 'get_post', 'list_unread_comments', 'whoami'):
         assert tools[name].annotations.read_only_hint is True
 
 
@@ -71,14 +71,14 @@ def test_mismatched_params_and_fields():
     body_ref = posts['post']['requestBody']['content']['application/json']['schema']['$ref'].split('/')[-1]
     schema['components']['schemas'][body_ref]['properties'].pop('external_id')
     schema['components']['schemas'][body_ref]['properties']['subject_id'] = {'type': 'integer', 'readOnly': True}
-    photos = schema['paths']['/api/v1/products/{pk}/photos/']['post']['requestBody']['content']
-    photos.pop('multipart/form-data')
+    media = schema['paths']['/api/v1/media/']['post']['requestBody']['content']
+    media.pop('multipart/form-data')
 
     problems = {(r.endpoint.method, r.endpoint.path): r.problems for r in check_schema(schema).mismatched}
     assert problems[('GET', '/posts/')] == ['query params not in schema: updated_after']
     assert 'body fields not in schema: external_id' in problems[('POST', '/posts/')]
     assert 'body fields are read-only: subject_id' in problems[('POST', '/posts/')]
-    assert any('multipart/form-data not accepted' in p for p in problems[('POST', '/products/{id}/photos/')])
+    assert any('multipart/form-data not accepted' in p for p in problems[('POST', '/media/')])
 
 
 def test_script_downloads_schema_with_token(capsys):

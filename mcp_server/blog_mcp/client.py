@@ -51,7 +51,7 @@ class Settings:
         raw = os.environ.get('BLOG_API_BASE_URL', '').strip()
         token = os.environ.get('BLOG_API_TOKEN', '').strip()
         if not raw:
-            raise ApiError("BLOG_API_BASE_URL is not set (e.g. https://shop.example.com or http://127.0.0.1:8000).")
+            raise ApiError("BLOG_API_BASE_URL is not set (e.g. https://blog.example.com or http://127.0.0.1:8000).")
         if not token:
             raise ApiError(f"BLOG_API_TOKEN is not set. {TOKEN_HINT}")
         return cls(base_url=normalize_base_url(raw), token=token)
@@ -98,8 +98,8 @@ def error_message(method: str, path: str, status: int, data: Any, headers: httpx
     if status == 403:
         return (
             f"Permission denied (403) on {where}.{suffix} The agent user lacks the required group/permission "
-            "(api_blog_writer, api_shop_writer or api_moderator; publishing needs App_Post.publish_post / "
-            "App_Product.publish_product granted by a human). Do not retry: tell the human what is missing. "
+            "(api_blog_writer to write posts, api_moderator to reply to comments; publishing needs "
+            "App_Post.publish_post granted by a human). Do not retry: tell the human what is missing. "
             "Call whoami to see current permissions."
         )
     if status == 404:

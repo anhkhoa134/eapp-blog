@@ -20,4 +20,4 @@ async def test_whoami_against_real_server(monkeypatch):
     data = result.structured_content
     assert data['username']
     assert isinstance(data['groups'], list)
-    assert {'can_publish_post', 'can_publish_product', 'permissions'} <= set(data)
+    assert {'can_publish_post', 'permissions', 'is_manager'} <= set(data)
