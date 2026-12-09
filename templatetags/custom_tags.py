@@ -3,7 +3,6 @@ from django.http import QueryDict
 from django.utils.html import format_html
 from django.utils.translation import gettext as _
 from App_Post.models import Subject
-from App_Product.models import Category
 
 register = template.Library()
 

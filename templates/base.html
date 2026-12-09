@@ -113,10 +113,6 @@
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="accountDropdown">
                             <li><a class="dropdown-item" href="{% url 'account:edit_profile' %}"><i class="fa fa-user-circle mr-2"></i>Thông tin tài khoản</a></li>
-                            {% comment %} Menu đơn hàng/yêu thích tạm ẩn — site hiện chỉ dùng Post, sẽ tính sau
-                            <li><a class="dropdown-item" href="{% url 'account:order_cus' %}"><i class="fa fa-box mr-2"></i>Đơn hàng đã mua</a></li>
-                            <li><a class="dropdown-item" href="{% url 'product:wishlist_view' %}"><i class="fa fa-heart mr-2"></i>Sản phẩm yêu thích</a></li>
-                            {% endcomment %}
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item text-danger" href="{% url 'account:logout' %}"><i class="fa fa-sign-out-alt mr-2"></i>Đăng xuất</a></li>
                         </ul>
@@ -127,13 +123,6 @@
                         <span class="action-label d-none d-md-inline">Đăng nhập</span>
                     </a>
                     {% endif %}
-
-                    {% comment %} Giỏ hàng tạm ẩn — site hiện chỉ dùng Post, sẽ tính sau
-                    <a href="{% url 'product:cart_view' %}" class="header-action" aria-label="Giỏ hàng">
-                        {% include 'cart/cart_menu.html' %}
-                        <span class="action-label d-none d-md-inline">Giỏ hàng</span>
-                    </a>
-                    {% endcomment %}
                 </div>
             </div>
 
@@ -176,20 +165,6 @@
                     {% endif %}
                 </li>
                 {% endfor %}
-                {% comment %} Menu Sản Phẩm tạm ẩn — site hiện chỉ dùng Post, sẽ tính sau
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle {% if request.path|strip_slashes == 'san-pham' %}active{% endif %}" href="{% url 'product:product_all' %}" id="navbarDropdownProduct" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        Sản Phẩm
-                    </a>
-                    <ul class="dropdown-menu" aria-labelledby="navbarDropdownProduct">
-                        <li><a class="dropdown-item" href="{% url 'product:product_all' %}">Tất cả sản phẩm</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        {% for category in categories %}
-                            <li><a class="dropdown-item" href="{% url 'product:product_all' category.slug %}">{{ category.name }}</a></li>
-                        {% endfor %}
-                    </ul>
-                </li>
-                {% endcomment %}
             </ul>
         </div>
     </div>
@@ -217,26 +192,11 @@
                     <a class="nav-link ps-4 {% if request.resolver_match.kwargs.slug_subject == subject.slug %}active{% endif %}" href="{% url 'post:subject' subject.slug %}"><i class="fa fa-angle-right mr-2"></i>{{ subject.title }}</a>
                 </li>
                 {% endfor %}
-                {% comment %} Menu Sản Phẩm tạm ẩn — site hiện chỉ dùng Post, sẽ tính sau
-                <li class="nav-item">
-                    <a class="nav-link {% if request.path|strip_slashes == 'san-pham' %}active{% endif %}" href="{% url 'product:product_all' %}"><i class="fa fa-store mr-2"></i>Tất Cả Sản Phẩm</a>
-                </li>
-                {% for category in categories %}
-                <li class="nav-item">
-                    <a class="nav-link ps-4" href="{% url 'product:product_all' category.slug %}"><i class="fa fa-angle-right mr-2"></i>{{ category.name }}</a>
-                </li>
-                {% endfor %}
-                {% endcomment %}
 
                 {% if request.user.is_authenticated %}
                 <li class="nav-item">
                     <a class="nav-link {% if request.path|strip_slashes == 'thong-tin-tai-khoan' %}active{% endif %}" href="{% url 'account:edit_profile' %}"><i class="fa fa-user mr-2"></i>Tài Khoản</a>
                 </li>
-                {% comment %} Menu đơn hàng tạm ẩn — site hiện chỉ dùng Post, sẽ tính sau
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'account:order_cus' %}"><i class="fa fa-box mr-2"></i>Đơn Hàng Đã Mua</a>
-                </li>
-                {% endcomment %}
                 <li class="nav-item">
                     <a class="nav-link text-danger" href="{% url 'account:logout' %}"><i class="fa fa-sign-out-alt mr-2"></i>Đăng Xuất</a>
                 </li>

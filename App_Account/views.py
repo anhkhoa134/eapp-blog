@@ -18,8 +18,6 @@ from templated_email import send_templated_mail
 
 from App_Account.forms import CustomPasswordChangeForm, RegisterForm
 from App_Account.models import Checkout_info, Profile
-from App_Product.models import Order
-from App_Product.cart_access import merge_guest_commerce_to_user
 from App_Account.password_validation import get_password_strength_errors
 
 logger = logging.getLogger(__name__)
@@ -123,7 +121,6 @@ def check_password2(request):
 @ensure_csrf_cookie
 @csrf_protect
 def login_user(request):
-    guest_session_key = request.session.session_key
     # Lưu 'next_url' vào session nếu có trong GET
     if 'next' in request.GET:
         request.session['next_url'] = request.GET.get('next')
@@ -143,7 +140,6 @@ def login_user(request):
         user = authenticate(request, username=username, password=password)
         if user is not None:
             login(request, user)
-            merge_guest_commerce_to_user(request, user, guest_session_key)
             
             # Xóa 'next_url' khỏi session sau khi đăng nhập thành công
             request.session.pop('next_url', None)
@@ -320,11 +316,3 @@ def edit_info(request):
    
     return render(request, 'edit_info.html', {'info':info})
 
-@login_required
-def order_cus(request):
-    orders = (
-        Order.objects.filter(user=request.user)
-        .prefetch_related('items__product', 'items__variant__attributes__attribute')
-        .order_by('-id')
-    )
-    return render(request, 'order_cus.html', {'orders':orders,})

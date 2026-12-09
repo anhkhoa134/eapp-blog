@@ -18,7 +18,6 @@ from App_Core.forms import ContactForm
 from App_Core.middleware import generate_response
 from App_Core.models import Contact
 from App_Post.models import Post, Subject
-from App_Product.models import Category
 from App_Core.storage import CustomStorage
 
 logger = logging.getLogger(__name__)
@@ -63,8 +62,6 @@ def custom_upload_function(request):
 
 def home(request):
     try:
-        # prefetch subcategories vì nav trong base.html duyệt category.subcategories
-        categories = Category.objects.prefetch_related('subcategories')
         # Chỉ bài đã xuất bản và tới giờ đăng (nháp/hẹn giờ không hiện ở trang chủ)
         published_posts = Post.objects.published()
         subjects = Subject.objects.prefetch_related(
@@ -82,8 +79,7 @@ def home(request):
         hero_ids = [post.id for post in hero_posts]
         latest_posts = posts.exclude(id__in=hero_ids)[:6]
 
-        return render(request, 'home.html', {'categories':categories,
-                                                    'subjects':subjects,
+        return render(request, 'home.html', {'subjects':subjects,
                                                     'posts':posts,
                                                     'posts_featured':posts_featured,
                                                     'hero_posts':hero_posts,
@@ -93,7 +89,6 @@ def home(request):
         logger.exception("Home view error")
         # Trong trường hợp lỗi, render trang home với dữ liệu rỗng
         return render(request, 'home.html', {
-            'categories': [],
             'subjects': [],
             'posts': [],
             'posts_featured': [],
