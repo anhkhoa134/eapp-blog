@@ -1842,9 +1842,10 @@ input[type="number"] {
 /*
  * Post callout: framed blockquote in article body (CKEditor .ck-content).
  * Matches the beige box + brown left border on leanhkhoa.com.
- * Old posts have no <em>; italic comes from CSS, while <strong> stays upright.
- * --serif is not defined on this site; Georgia/Times is the same system stack
- * leanhkhoa uses, without importing a webfont.
+ * Posts have no <em>, so italic is on the blockquote. Only the leading
+ * «Trả lời nhanh:» label (first strong/b in the paragraph) stays upright;
+ * later <strong> phrases in the summary stay italic. --serif is not defined
+ * on this site; Georgia/Times is the same system stack leanhkhoa uses.
  */
 .article-card .ck-content blockquote {
 	margin: 24px 0;
@@ -1860,8 +1861,8 @@ input[type="number"] {
 	margin: 0;
 }
 
-.article-card .ck-content blockquote strong,
-.article-card .ck-content blockquote b {
+.article-card .ck-content blockquote p > strong:first-child,
+.article-card .ck-content blockquote p > b:first-child {
 	font-style: normal;
 }
 
