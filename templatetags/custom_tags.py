@@ -1,4 +1,7 @@
 from django import template
+from django.http import QueryDict
+from django.utils.html import format_html
+from django.utils.translation import gettext as _
 from App_Post.models import Subject
 from App_Product.models import Category
 
@@ -42,6 +45,56 @@ def strip_slashes(value):
     if isinstance(value, str):
         return value.strip('/')
     return value
+
+
+@register.simple_tag(takes_context=True)
+def sort_th(context, key, label, css_class='', url=None, target=None, swap='outerHTML', state=None):
+    """Tiêu đề cột bấm để sắp xếp. Cần 'table_sort' trong context (App_Quanly/table_sort.py)."""
+    state = state or context.get('table_sort') or {}
+    col = (state.get('columns') or {}).get(key)
+    request = context.get('request')
+    if col is None or request is None:
+        return format_html('<th class="{}">{}</th>', css_class, label)
+
+    first = '-' if col.desc_first else ''
+    if state.get('key') != key:
+        next_sort, aria = first + key, 'none'
+    else:
+        current = '-' if state.get('desc') else ''
+        aria = 'descending' if current else 'ascending'
+        next_sort = (('' if first else '-') + key) if current == first else None
+
+    base, _sep, base_query = (url or context.get('URL_name') or request.path).partition('?')
+    params = request.GET.copy()
+    for name, values in QueryDict(base_query).lists():
+        params.setlist(name, values)
+    sort_param = state.get('param', 'sort')
+    params.pop(state.get('page_param', 'page'), None)
+    params.pop(sort_param, None)
+    if next_sort:
+        params[sort_param] = next_sort
+    href = f'{base}?{params.urlencode()}'
+    icon = {'ascending': 'bi-caret-up-fill', 'descending': 'bi-caret-down-fill'}.get(aria, 'bi-chevron-expand')
+    classes = f"{css_class} th-sortable{' is-sorted' if aria != 'none' else ''}".strip()
+    inner = format_html('<span>{}</span><i class="th-sort-icon bi {}" aria-hidden="true"></i>', label, icon)
+
+    target = target or context.get('target_container_id')
+    if target:
+        control = format_html(
+            '<button type="button" class="th-sort" hx-get="{}" hx-target="{}" hx-swap="{}" title="{}">{}</button>',
+            href, target, swap, _('Sắp xếp'), inner,
+        )
+    else:
+        control = format_html('<a class="th-sort" href="{}" title="{}">{}</a>', href, _('Sắp xếp'), inner)
+    return format_html('<th class="{}" aria-sort="{}">{}</th>', classes, aria, control)
+
+
+@register.simple_tag(takes_context=True)
+def sort_hidden_input(context, param='sort'):
+    """Giữ sắp xếp hiện tại khi submit form lọc."""
+    request = context.get('request')
+    value = request.GET.get(param, '') if request else ''
+    return format_html('<input type="hidden" name="{}" value="{}">', param, value) if value else ''
 
 # {% load custom_tags %}
 # <p>URL hiện tại: {{ request.path|strip_slashes }}</p>

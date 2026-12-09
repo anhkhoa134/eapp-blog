@@ -22,7 +22,7 @@
 
     <!-- Custom CSS -->
     <link rel="stylesheet" type="text/css" href="{% static 'canhan/css/style.css' %}">
-    <link href="{% static 'quanly/css/quanly.css' %}" rel="stylesheet">
+    <link href="{% static 'quanly/css/quanly.css' %}?v=1.14" rel="stylesheet">
 
     {% block css %}{% endblock css %}
 </head>
@@ -39,44 +39,16 @@
             <i class="bi bi-list toggle-sidebar-btn"></i>
         </div>
 
-        {% if menu_config.show_product %}
-        <div class="search-bar">
-            <form class="search-form d-flex align-items-center" method="GET" action="{% url 'quanly:product_view' %}">
-                <input type="text" name="name" placeholder="Tìm nhanh sản phẩm..." title="Tìm kiếm">
-                <button type="submit" title="Tìm kiếm"><i class="bi bi-search"></i></button>
-            </form>
-        </div>
-        {% endif %}
-
         <a href="{% url 'core:home' %}" target="_blank" class="btn-view-store d-none d-sm-inline-flex">
             <i class="bi bi-globe"></i>
-            <span>Xem cửa hàng</span>
+            <span>Xem trang chủ</span>
         </a>
 
         <nav class="header-nav ms-auto">
             <ul class="d-flex align-items-center mb-0 list-unstyled">
-                <!-- Notifications -->
+                <!-- Notifications: badge tự cập nhật mỗi 30s qua HTMX polling, xem quanly/partials/contact_badge.html -->
                 {% if menu_config.show_contact %}
-                <li class="nav-item me-2 d-none d-md-block">
-                    <a class="nav-link nav-icon {% if request.path|strip_slashes == 'quan-ly/lien-he' %}active{% endif %}" href="{% url 'quanly:contact_view' %}" title="Liên hệ cần xử lý">
-                        <i class="bi bi-bell"></i>
-                        {% if unread_contacts_count > 0 %}
-                        <span class="badge bg-danger badge-number">{{ unread_contacts_count }}</span>
-                        {% endif %}
-                    </a>
-                </li>
-                {% endif %}
-
-                <!-- Orders -->
-                {% if menu_config.show_order %}
-                <li class="nav-item me-3 d-none d-md-block">
-                    <a class="nav-link nav-icon {% if request.path|strip_slashes == 'quan-ly/don-hang' %}active{% endif %}" href="{% url 'quanly:order_view' %}" title="Đơn hàng mới chưa xem">
-                        <i class="bi bi-bag-check"></i>
-                        {% if new_orders_count > 0 %}
-                        <span class="badge bg-success badge-number">{{ new_orders_count }}</span>
-                        {% endif %}
-                    </a>
-                </li>
+                {% include 'quanly/partials/contact_badge.html' %}
                 {% endif %}
 
                 <li class="nav-item dropdown pe-3">
@@ -113,166 +85,97 @@
         </nav>
     </header>
     <!-- End Header -->
-        
+
     <!-- ======= Sidebar ======= -->
     <aside id="sidebar" class="sidebar">
         <ul class="sidebar-nav" id="sidebar-nav">
-            {% if menu_config.any_above_content %}
-            <li class="nav-heading">Hoạt động kinh doanh</li>
-            {% endif %}
+            {% with path=request.path|strip_slashes %}
 
-            {% if menu_config.show_dashboard %}
+            {% if menu_config.any_content %}
             <li class="nav-item">
-                <a class="nav-link collapsed" data-bs-target="#icons-nav" data-bs-toggle="collapse" href="#">
-                    <i class="bi bi-bar-chart"></i>
-                    <span>Dashboard</span>
-                    <i class="bi bi-chevron-down ms-auto"></i>
-                </a>
-                <ul id="icons-nav" class="nav-content collapse {% if request.path|strip_slashes == 'quan-ly' or request.path|strip_slashes == 'quan-ly/thang-nay' or request.path|strip_slashes == 'quan-ly/toan-thoi-gian' %}show{% else %}{% endif %}" data-bs-parent="#sidebar-nav">
+                <div class="nav-link {% if path == 'quan-ly' or path == 'quan-ly/bai-viet' or 'quan-ly/bai-viet/' in path or path == 'quan-ly/chu-de' or 'quan-ly/chu-de/' in path or path == 'quan-ly/chu-de-phu' or 'quan-ly/chu-de-phu/' in path or path == 'quan-ly/binh-luan' or 'quan-ly/binh-luan/' in path or path == 'quan-ly/lien-he' or 'quan-ly/lien-he/' in path or path == 'quan-ly/email' or 'quan-ly/email/' in path %}active{% endif %}">
+                    <i class="bi bi-file-earmark"></i>
+                    <span>Nội dung</span>
+                </div>
+                <ul id="content-nav" class="nav-content">
+                    {% if menu_config.show_post %}
                     <li>
-                        <a href="{% url 'quanly:dashboard_thangnay' %}" class="{% if request.path|strip_slashes == 'quan-ly' or request.path|strip_slashes == 'quan-ly/thang-nay' %}active{% else %}{% endif %}">
-                            <i class="bi bi-circle"></i>
-                            <span>Tháng này</span>
+                        <a href="{% url 'quanly:post_view' %}" class="{% if path == 'quan-ly' or path == 'quan-ly/bai-viet' or 'quan-ly/bai-viet/' in path %}active{% endif %}">
+                            <i class="bi bi-file-earmark"></i>
+                            <span>Bài viết</span>
                         </a>
                     </li>
+                    {% endif %}
+                    {% if menu_config.show_subject %}
                     <li>
-                        <a href="{% url 'quanly:fulltime' %}" class="{% if request.path|strip_slashes == 'quan-ly/toan-thoi-gian' %}active{% else %}{% endif %}">
-                            <i class="bi bi-circle"></i>
-                            <span>Toàn thời gian</span>
+                        <a href="{% url 'quanly:subject_view' %}" class="{% if path == 'quan-ly/chu-de' or 'quan-ly/chu-de/' in path or path == 'quan-ly/chu-de-phu' or 'quan-ly/chu-de-phu/' in path %}active{% endif %}">
+                            <i class="bi bi-card-list"></i>
+                            <span>Chủ đề</span>
                         </a>
                     </li>
+                    {% endif %}
+                    {% if menu_config.show_comment %}
+                    <li>
+                        <a href="{% url 'quanly:comment_view' %}" class="{% if path == 'quan-ly/binh-luan' or 'quan-ly/binh-luan/' in path %}active{% endif %}">
+                            <i class="bi bi-chat-left-text"></i>
+                            <span>Bình luận</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if menu_config.show_contact %}
+                    <li>
+                        <a href="{% url 'quanly:contact_view' %}" class="{% if path == 'quan-ly/lien-he' or 'quan-ly/lien-he/' in path %}active{% endif %}">
+                            <i class="bi bi-telephone"></i>
+                            <span>Liên hệ</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if menu_config.show_email %}
+                    <li>
+                        <a href="{% url 'quanly:email_view' %}" class="{% if path == 'quan-ly/email' or 'quan-ly/email/' in path %}active{% endif %}">
+                            <i class="bi bi-envelope"></i>
+                            <span>Email marketing</span>
+                        </a>
+                    </li>
+                    {% endif %}
                 </ul>
             </li>
             {% endif %}
 
-            {% if menu_config.show_dashboard and menu_config.any_business %}
-            <hr>
-            {% endif %}
-
-            {% if menu_config.show_product %}
+            {% if menu_config.any_system_menu %}
             <li class="nav-item">
-                <a class="nav-link {% if request.path|strip_slashes == 'quan-ly/san-pham' %}{% else %}collapsed{% endif %}" href="{% url 'quanly:product_view' %}">
-                    <i class="bi bi-box-seam"></i>
-                    <span>Sản Phẩm</span>
-                </a>
+                <div class="nav-link {% if path == 'quan-ly/thong-tin-tai-khoan' or 'quan-ly/thong-tin-tai-khoan/' in path or path == 'quan-ly/truy-cap' or 'quan-ly/truy-cap/' in path or path == 'quan-ly/agent-api' or 'quan-ly/agent-api/' in path %}active{% endif %}">
+                    <i class="bi bi-gear"></i>
+                    <span>Hệ thống</span>
+                </div>
+                <ul id="system-nav" class="nav-content">
+                    <li>
+                        <a href="{% url 'quanly:profile_quanly' %}" class="{% if path == 'quan-ly/thong-tin-tai-khoan' or 'quan-ly/thong-tin-tai-khoan/' in path %}active{% endif %}">
+                            <i class="bi bi-person"></i>
+                            <span>Thông tin tài khoản</span>
+                        </a>
+                    </li>
+                    {% if menu_config.show_pageview %}
+                    <li>
+                        <a href="{% url 'quanly:view_view' %}" class="{% if path == 'quan-ly/truy-cap' or 'quan-ly/truy-cap/' in path %}active{% endif %}">
+                            <i class="bi bi-eye"></i>
+                            <span>Truy cập</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if menu_config.show_api %}
+                    <li>
+                        <a href="{% url 'quanly:agent_view' %}" class="{% if path == 'quan-ly/agent-api' or 'quan-ly/agent-api/' in path %}active{% endif %}">
+                            <i class="bi bi-robot"></i>
+                            <span>Agent / API</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
             </li>
             {% endif %}
 
-            {% if menu_config.show_productvariant %}
-            <li class="nav-item">
-                <a class="nav-link {% if request.path|strip_slashes == 'quan-ly/bien-the' %}{% else %}collapsed{% endif %}" href="{% url 'quanly:productvariant_view' %}">
-                    <i class="bi bi-layers"></i>
-                    <span>Biến Thể</span>
-                </a>
-            </li>
-            {% endif %}
-
-            {% if menu_config.show_category %}
-            <li class="nav-item">
-                <a class="nav-link {% if request.path|strip_slashes == 'quan-ly/danh-muc' %}{% else %}collapsed{% endif %}" href="{% url 'quanly:category_view' %}">
-                    <i class="bi bi-grid"></i>
-                    <span>Danh Mục</span>
-                </a>
-            </li>
-            {% endif %}
-
-            {% if menu_config.show_order %}
-            <li class="nav-item">
-                <a class="nav-link {% if request.path|strip_slashes == 'quan-ly/don-hang' %}{% else %}collapsed{% endif %}" href="{% url 'quanly:order_view' %}">
-                    <i class="bi bi-cart-check"></i>
-                    <span>Đơn Hàng</span>
-                </a>
-            </li>
-            {% endif %}
-
-            {% if menu_config.show_customer %}
-            <li class="nav-item">
-                <a class="nav-link {% if request.path|strip_slashes == 'quan-ly/khach-hang' %}{% else %}collapsed{% endif %}" href="{% url 'quanly:customer_view' %}">
-                    <i class="bi bi-person-check"></i>
-                    <span>Khách Hàng</span>
-                </a>
-            </li>
-            {% endif %}
-
-            {% if menu_config.show_review %}
-            <li class="nav-item">
-                <a class="nav-link {% if request.path|strip_slashes == 'quan-ly/danh-gia' %}{% else %}collapsed{% endif %}" href="{% url 'quanly:review_view' %}">
-                    <i class="bi bi-star"></i>
-                    <span>Đánh giá</span>
-                </a>
-            </li>
-            {% endif %}
-
-            {% if menu_config.any_above_content and menu_config.any_content %}
-            <hr>
-            {% endif %}
-
-            {% if menu_config.show_post %}
-            <li class="nav-item">
-                <a class="nav-link {% if request.path|strip_slashes == 'quan-ly/bai-viet' %}{% else %}collapsed{% endif %}" href="{% url 'quanly:post_view' %}">
-                    <i class="bi bi-file-earmark"></i>
-                    <span>Bài Viết</span>
-                </a>
-            </li>
-            {% endif %}
-
-            {% if menu_config.show_subject %}
-            <li class="nav-item">
-                <a class="nav-link {% if request.path|strip_slashes == 'quan-ly/chu-de' %}{% else %}collapsed{% endif %}" href="{% url 'quanly:subject_view' %}">
-                    <i class="bi bi-card-list"></i>
-                    <span>Chủ Đề</span>
-                </a>
-            </li>
-            {% endif %}
-
-            {% if menu_config.show_comment %}
-            <li class="nav-item">
-                <a class="nav-link {% if request.path|strip_slashes == 'quan-ly/binh-luan' %}{% else %}collapsed{% endif %}" href="{% url 'quanly:comment_view' %}">
-                    <i class="bi bi-chat-dots"></i>
-                    <span>Bình Luận</span>
-                </a>
-            </li>
-            {% endif %}
-
-            {% if menu_config.any_above_system and menu_config.any_system %}
-            <hr>
-            {% endif %}
-
-            {% if menu_config.show_contact %}
-            <li class="nav-item">
-                <a class="nav-link {% if request.path|strip_slashes == 'quan-ly/lien-he' %}{% else %}collapsed{% endif %}" href="{% url 'quanly:contact_view' %}">
-                    <i class="bi bi-telephone"></i>
-                    <span>Liên Hệ</span>
-                </a>
-            </li>
-            {% endif %}
-
-            {% if menu_config.show_email %}
-            <li class="nav-item">
-                <a class="nav-link {% if request.path|strip_slashes == 'quan-ly/email' %}{% else %}collapsed{% endif %}" href="{% url 'quanly:email_view' %}">
-                    <i class="bi bi-envelope"></i>
-                    <span>Email</span>
-                </a>
-            </li>
-            {% endif %}
-
-            {% if menu_config.show_payment %}
-            <li class="nav-item">
-                <a class="nav-link {% if request.path|strip_slashes == 'quan-ly/phuong-thuc-thanh-toan' %}{% else %}collapsed{% endif %}" href="{% url 'quanly:paymentmethod_view' %}">
-                    <i class="bi bi-credit-card"></i>
-                    <span>Thanh Toán</span>
-                </a>
-            </li>
-            {% endif %}
-
-            {% if menu_config.show_pageview %}
-            <li class="nav-item">
-                <a class="nav-link {% if request.path|strip_slashes == 'quan-ly/truy-cap' %}{% else %}collapsed{% endif %}" href="{% url 'quanly:view_view' %}">
-                    <i class="bi bi-eye"></i>
-                    <span>Truy Cập</span>
-                </a>
-            </li>
-            {% endif %}
+            {% endwith %}
         </ul>
     </aside>
     <!-- End Sidebar-->
@@ -296,7 +199,7 @@
             <div class="modal-content">
                 <div class="modal-header border-0">
                     <h5 class="modal-title fw-bold">Đăng Xuất</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                 </div>
                 <div class="modal-body py-3">
                     Thoát khỏi tài khoản này và quay lại trang chủ? <br>
@@ -318,7 +221,7 @@
             Đang tải<span>.</span><span>.</span><span>.</span>
         </div>
     </div>
-    
+
     <!-- Toast Message Django -->
     {% if messages %}
     {% for message in messages %}
@@ -337,7 +240,7 @@
     <div id="modal" class="modal fade" tabindex="-1" aria-hidden="true">
         <div id="dialog" class="modal-dialog" hx-target="this"></div>
     </div>
-    
+
     <!-- HTMX Toast Message -->
     <div id="toastContainer" class="toast-container position-fixed top-0 end-0 p-3">
         <div id="toast-bg-htmx" class="toast align-items-center text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
@@ -347,7 +250,7 @@
             </div>
         </div>
     </div>
-    
+
     <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
 
     <!-- Vendor JS (self-host) -->
@@ -356,10 +259,10 @@
     {% block vendor_js %}{% endblock vendor_js %}
 
     <!-- Custom JS -->
-    <script src="{% static 'quanly/js/quanly.js' %}"></script>
+    <script src="{% static 'quanly/js/quanly.js' %}?v=1.7"></script>
     <script src="{% static 'canhan/js/style.js' %}"></script>
-    
+
     {% block js %}{% endblock js %}
- 
+
 </body>
 </html>

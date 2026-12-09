@@ -1,0 +1,52 @@
+{% load i18n %}
+<form class="modal-content" hx-post="{{ request.path }}" hx-headers='{"X-CSRFToken":"{{ csrf_token }}"}'>
+    <div class="modal-header">
+        <h5 class="modal-title">
+            {% if agent %}{% translate "Quyền của agent" %}: <b>{{ agent.username }}</b>{% else %}{% translate "Thêm agent" %}{% endif %}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Đóng' %}"></button>
+    </div>
+
+    <div class="modal-body">
+        {% if error %}
+            <div class="alert alert-danger py-2 small">{{ error }}</div>
+        {% endif %}
+
+        {% if not agent %}
+        <div class="mb-3">
+            <label for="agent-username" class="form-label">{% translate "Tên agent" %}</label>
+            <input type="text" class="form-control" id="agent-username" name="username" value="{{ username|default:'' }}"
+                   placeholder="agent-blog" required maxlength="50" autocomplete="off" pattern="[a-z0-9][a-z0-9._\-]{2,49}">
+            <div class="form-text">
+                {% translate "Chữ thường không dấu, số, dấu chấm, gạch ngang. Mỗi bot một agent riêng để thu hồi/khoanh quyền được." %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="form-label">{% translate "Được làm gì" %}</div>
+        {% for cap in capabilities %}
+            {% if cap.code == 'publish_post' %}
+                <hr class="my-2">
+                <div class="small text-danger mb-1"><i class="bi bi-exclamation-triangle"></i>
+                    {% translate "Quyền xuất bản: agent tự đưa nội dung lên website, không qua người duyệt." %}
+                </div>
+            {% endif %}
+            <div class="form-check mb-1">
+                <input class="form-check-input" type="checkbox" name="capabilities" value="{{ cap.code }}"
+                       id="cap-{{ cap.code }}" {% if cap.code in selected %}checked{% endif %}>
+                <label class="form-check-label" for="cap-{{ cap.code }}">
+                    {{ cap.label }} <span class="text-muted small">— {{ cap.help }}</span>
+                </label>
+            </div>
+        {% endfor %}
+
+        {% if not agent %}
+        <div class="form-text mt-2">{% translate "Token được tạo cùng agent và chỉ hiện một lần ở bước sau." %}</div>
+        {% endif %}
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% translate "Hủy" %}</button>
+        <button type="submit" class="btn btn-primary">{% if agent %}{% translate "Lưu" %}{% else %}{% translate "Tạo agent" %}{% endif %}</button>
+    </div>
+</form>

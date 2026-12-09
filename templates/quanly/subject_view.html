@@ -1,19 +1,10 @@
 {% extends 'quanly/quanly.html' %}
 {% load static %}
-{% block title %}Chủ Đề{% endblock title %}
+{% block title %}Chủ đề{% endblock title %}
 
 {% block content %}
 <main id="main" class="main">
-    <div class="pagetitle">
-        <h1>Chủ Đề</h1>
-        <nav>
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{% url 'quanly:dashboard' %}">Quản lý</a></li>
-                <li class="breadcrumb-item active">Chủ đề</li>
-            </ol>
-        </nav>
-    </div>
-    <!-- End Page Title -->
+    {% include 'quanly/partials/breadcrumb.html' with title="Chủ đề" current="Chủ đề" only %}
     <section class="section dashboard">
         <div class="row">
             <!-- Left side columns -->
@@ -29,6 +20,7 @@
 
                     <!-- SubSubject -->
                     <div class="mb-3"
+                        data-list-key="chu-de-con"
                         hx-trigger="load, listChange from:body"
                         hx-get="{% url 'quanly:subsubject_list' %}"
                         hx-target="this">
@@ -37,7 +29,6 @@
                 </div>
             </div>
             <!-- End Left side columns -->
-
 
             <!-- Right side columns -->
             <div class="col-lg-4">

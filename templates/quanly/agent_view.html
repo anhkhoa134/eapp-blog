@@ -1,0 +1,62 @@
+{% extends 'quanly/quanly.html' %}
+{% load static %}
+{% load i18n %}
+{% block title %}{% translate "Agent / API" %}{% endblock title %}
+
+{% block content %}
+<main id="main" class="main">
+    {% include 'quanly/partials/breadcrumb.html' with title="Agent / API" current="Agent / API" only %}
+
+    <section class="section">
+        <div class="card mb-3">
+            <div class="card-body pt-3">
+                <p class="mb-2">
+                    {% blocktranslate trimmed %}
+                    Agent là tài khoản riêng cho bot (Claude, n8n, script…) gọi REST API bằng token.
+                    Agent chỉ tạo <b>bản nháp</b>; người duyệt ở tab <b>Chờ duyệt</b> rồi mới xuất bản,
+                    trừ khi agent được cấp quyền xuất bản.
+                    {% endblocktranslate %}
+                </p>
+                <p class="mb-0 small text-muted">
+                    {% translate "Địa chỉ API" %}: <code>{{ api_base_url }}</code>
+                    · <a href="{% url 'api:docs' %}" target="_blank" rel="noopener">{% translate "Tài liệu API (Swagger)" %}</a>
+                </p>
+            </div>
+        </div>
+
+        <ul class="nav admin-pills" id="agent-tabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="tab-agents" data-bs-toggle="pill" data-bs-target="#pane-agents"
+                        type="button" role="tab" aria-controls="pane-agents" aria-selected="true">
+                    <i class="bi bi-robot"></i>{% translate "Agent" %}
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tab-pending" data-bs-toggle="pill" data-bs-target="#pane-pending"
+                        type="button" role="tab" aria-controls="pane-pending" aria-selected="false">
+                    <i class="bi bi-hourglass-split"></i>{% translate "Chờ duyệt" %}
+                    {% include 'quanly/partials/agent_pending_badge.html' with count=pending_count %}
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tab-logs" data-bs-toggle="pill" data-bs-target="#pane-logs"
+                        type="button" role="tab" aria-controls="pane-logs" aria-selected="false">
+                    <i class="bi bi-journal-text"></i>{% translate "Nhật ký API" %}
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content pt-4">
+            <div class="tab-pane fade show active" id="pane-agents" role="tabpanel" aria-labelledby="tab-agents">
+                <div class="row" hx-trigger="load, listChange from:body" hx-get="{% url 'quanly:agent_list' %}" hx-target="this"></div>
+            </div>
+            <div class="tab-pane fade" id="pane-pending" role="tabpanel" aria-labelledby="tab-pending">
+                <div class="row" hx-trigger="load, listChange from:body" hx-get="{% url 'quanly:agent_pending_list' %}" hx-target="this"></div>
+            </div>
+            <div class="tab-pane fade" id="pane-logs" role="tabpanel" aria-labelledby="tab-logs">
+                <div class="row" hx-trigger="load, listChange from:body" hx-get="{% url 'quanly:agent_log_list' %}" hx-target="this"></div>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock content %}

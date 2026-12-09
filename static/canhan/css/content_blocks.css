@@ -1,0 +1,243 @@
+/*
+ * Khối nội dung rich text: khối code, hộp callout, video nhúng.
+ * Dùng chung cho editor CKEditor (import từ editor_styles.css) và trang ngoài
+ * (post_detail, product_detail). Chỉ áp dụng trong .ck-content.
+ */
+
+/* ---------------------------------------------------------------- code */
+.ck-content code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: .9em;
+    padding: .12em .38em;
+    border-radius: 5px;
+    background: #f1f5f9;
+    color: #be185d;
+}
+
+.ck-content pre {
+    position: relative;
+    margin: 1.25rem 0;
+    padding: 1rem 1.15rem;
+    border-radius: 10px;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-size: .875rem;
+    line-height: 1.65;
+    overflow-x: auto;
+    white-space: pre;
+    direction: ltr;
+    text-align: left;
+    tab-size: 4;
+    border: 0;
+}
+
+.ck-content pre code {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+}
+
+/* Nhãn ngôn ngữ ở góc trên phải (ngoài website; trong editor CKEditor tự vẽ nhãn, pre có data-language) */
+.ck-content pre:not([data-language]) > code[class*="language-"]:not(.language-plaintext)::before {
+    position: absolute;
+    top: .35rem;
+    right: .7rem;
+    font-family: system-ui, sans-serif;
+    font-size: .7rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+.ck-content pre:not([data-language]) > code.language-python::before { content: "Python"; }
+.ck-content pre:not([data-language]) > code.language-javascript::before { content: "JavaScript"; }
+.ck-content pre:not([data-language]) > code.language-html::before { content: "HTML"; }
+.ck-content pre:not([data-language]) > code.language-css::before { content: "CSS"; }
+.ck-content pre:not([data-language]) > code.language-bash::before { content: "Bash"; }
+.ck-content pre:not([data-language]) > code.language-json::before { content: "JSON"; }
+.ck-content pre:not([data-language]) > code.language-sql::before { content: "SQL"; }
+
+/* ---------------------------------------------------------------- callout */
+.ck-content blockquote.callout {
+    --callout-color: #2563eb;
+    --callout-bg: #eff6ff;
+    --callout-icon: "\f430";           /* bi-info-circle-fill */
+    position: relative;
+    margin: 1.25rem 0;
+    padding: .9rem 1.1rem .9rem 3rem;
+    border: 0;
+    border-left: 4px solid var(--callout-color);
+    border-radius: 8px;
+    background: var(--callout-bg);
+    color: inherit;
+    font-style: normal;
+}
+
+.ck-content blockquote.callout::before {
+    content: var(--callout-icon);
+    position: absolute;
+    left: 1rem;
+    top: .95rem;
+    font-family: "bootstrap-icons";
+    font-size: 1.1rem;
+    line-height: 1.2;
+    color: var(--callout-color);
+}
+
+.ck-content blockquote.callout > :first-child { margin-top: 0; }
+.ck-content blockquote.callout > :last-child { margin-bottom: 0; }
+
+.ck-content blockquote.callout-tip {
+    --callout-color: #059669;
+    --callout-bg: #ecfdf5;
+    --callout-icon: "\f468";           /* bi-lightbulb-fill */
+}
+
+.ck-content blockquote.callout-warning {
+    --callout-color: #d97706;
+    --callout-bg: #fffbeb;
+    --callout-icon: "\f33a";           /* bi-exclamation-triangle-fill */
+}
+
+.ck-content blockquote.callout-danger {
+    --callout-color: #dc2626;
+    --callout-bg: #fef2f2;
+    --callout-icon: "\f626";           /* bi-x-octagon-fill */
+}
+
+/* ---------------------------------------------------------------- video */
+.ck-content figure.media {
+    display: block;
+    clear: both;
+    width: 100%;
+    max-width: 100%;
+    margin: 1.35rem 0;
+}
+
+.ck-content .media-embed {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #000;
+}
+
+.ck-content .media-embed iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+/* ---------------------------------------------------------------- mục lục bài viết */
+.ck-content :is(h1, h2, h3, h4)[id] {
+    scroll-margin-top: 110px;            /* chừa chỗ cho header dính */
+}
+
+.post-toc {
+    --toc-accent: var(--pt-primary, #2563eb);
+    border: 1px solid var(--pt-border, #e2e8f0);
+    border-radius: 12px;
+    background: #f8fafc;
+    font-size: .92rem;
+}
+
+.post-toc--inline {
+    margin: 1.25rem 0 1.5rem;
+}
+
+.post-aside {
+    align-self: stretch;                 /* cột phải cao bằng bài để mục lục dính được */
+}
+
+.post-toc-rail {
+    position: sticky;
+    top: 96px;
+    margin-top: 1.5rem;
+}
+
+.post-toc--sidebar {
+    background: #fff;
+}
+
+.post-toc__title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .85rem 1.1rem;
+    font-weight: 700;
+    color: var(--pt-heading, #0f172a);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+.post-toc__title::-webkit-details-marker { display: none; }
+
+.post-toc__chevron {
+    transition: transform .2s ease;
+    color: var(--pt-muted, #94a3b8);
+}
+.post-toc__details[open] .post-toc__chevron { transform: rotate(180deg); }
+
+.post-toc__list,
+.post-toc__list ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: toc;
+}
+
+.post-toc__list {
+    padding: 0 .6rem .8rem;
+}
+
+.post-toc--sidebar .post-toc__list {
+    max-height: calc(100vh - 190px);
+    overflow-y: auto;
+}
+
+.post-toc__list li { counter-increment: toc; }
+
+.post-toc__list ol {
+    margin-left: 1.35rem;
+}
+
+.post-toc__link {
+    display: flex;
+    gap: .5rem;
+    padding: .38rem .55rem;
+    border-left: 2px solid transparent;
+    border-radius: 0 6px 6px 0;
+    color: var(--pt-body, #475569);
+    line-height: 1.45;
+    text-decoration: none;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.post-toc__link::before {
+    content: counters(toc, ".") ".";
+    flex: none;
+    min-width: 1.4rem;
+    color: var(--pt-muted, #94a3b8);
+    font-variant-numeric: tabular-nums;
+}
+
+.post-toc__list ol .post-toc__link {
+    font-size: .88rem;
+}
+
+.post-toc__link:hover {
+    color: var(--toc-accent);
+    background: rgba(37, 99, 235, .06);
+}
+
+.post-toc__link.is-active {
+    color: var(--toc-accent);
+    font-weight: 600;
+    border-left-color: var(--toc-accent);
+    background: rgba(37, 99, 235, .08);
+}
+.post-toc__link.is-active::before { color: var(--toc-accent); }

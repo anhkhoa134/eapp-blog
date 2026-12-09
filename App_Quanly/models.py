@@ -23,6 +23,7 @@ class QuanlyMenuConfig(models.Model):
     show_email = models.BooleanField(default=True, verbose_name='Email')
     show_payment = models.BooleanField(default=True, verbose_name='Thanh Toán')
     show_pageview = models.BooleanField(default=True, verbose_name='Truy Cập')
+    show_api = models.BooleanField(default=True, verbose_name='Agent / API')
 
     # (mã trang, nhãn hiển thị, cờ ẩn/hiện tương ứng, tên url)
     PAGE_REGISTRY = [
@@ -40,6 +41,7 @@ class QuanlyMenuConfig(models.Model):
         ('email', 'Email', 'show_email', 'quanly:email_view'),
         ('payment', 'Thanh Toán', 'show_payment', 'quanly:paymentmethod_view'),
         ('pageview', 'Truy Cập', 'show_pageview', 'quanly:view_view'),
+        ('api', 'Agent / API', 'show_api', 'quanly:agent_view'),
     ]
 
     default_page = models.CharField(
@@ -86,7 +88,14 @@ class QuanlyMenuConfig(models.Model):
 
     @property
     def any_content(self):
-        return self.show_post or self.show_subject or self.show_comment
+        return (
+            self.show_post or self.show_subject or self.show_comment
+            or self.show_contact or self.show_email
+        )
+
+    @property
+    def any_system_menu(self):
+        return True
 
     @property
     def any_system(self):

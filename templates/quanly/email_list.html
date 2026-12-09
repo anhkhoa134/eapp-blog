@@ -1,64 +1,179 @@
+{% load custom_tags %}
 <div id="email-list-container">
     <div class="col-12">
         <div class="card recent-sales overflow-auto">
             <div class="card-body">
-                <div class="d-flex justify-content-between">
-                    <h5 class="card-title">Email</h5>
-                    <a type="button" class="card-title"
-                        hx-get="{% url 'quanly:send_marketing_email' %}" hx-target="#dialog">
-                        <i class="bi bi-envelope-plus"></i> Gửi tin
-                    </a>
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="card-title">Email marketing</h5>
+                    <div class="d-flex gap-2 align-items-center flex-wrap">
+                        <button type="button" class="card-title" id="btn-toggle-email-bulk" onclick="enableEmailBulkMode()">
+                            <i class="bi bi-check2-square"></i> Chọn hàng loạt
+                        </button>
+                        <div id="email-bulk-toolbar" class="d-none gap-2 align-items-center">
+                            <button type="button" class="card-title" id="btn-email-bulk-send"
+                                    disabled
+                                    hx-get="{% url 'quanly:send_marketing_email' %}"
+                                    hx-target="#dialog"
+                                    hx-include="#bulk-email-form">
+                                <i class="bi bi-envelope"></i><span>Gửi email (<span id="email-bulk-count">0</span>)</span>
+                            </button>
+                            <button type="button" class="card-title btn-secondary" id="btn-cancel-email-bulk" onclick="disableEmailBulkMode()">
+                                <i class="bi bi-x-lg"></i> Hủy
+                            </button>
+                        </div>
+                        <a type="button" class="card-title" id="btn-send-email-manual"
+                            hx-get="{% url 'quanly:send_marketing_email' %}" hx-target="#dialog">
+                            <i class="bi bi-envelope-plus"></i> Gửi tin
+                        </a>
+                    </div>
                 </div>
-                <div class="table-responsive">
-                    <table class="table table-borderless table-hover text-center align-middle">
-                        <thead>
-                            <tr>
-                                <th>Họ tên</th>
-                                <th>Điện thoại</th>
-                                <th>Email</th>
-                                <th>Ngày sinh</th>
-                                <th>Giới tính</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for email in page_obj_email %}
-                            <tr>
-                                <td>{{ email.name }}</td>
-                                <td>
-                                    {% if email.phone %}
-                                        <a href="tel:{{ email.phone }}">{{ email.phone }}</a>
-                                    {% else %}
-                                        -
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {% if email.email %}
-                                        <a href="mailto:{{ email.email }}">{{ email.email }}</a>
-                                    {% else %}
-                                        -
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {% if email.birth_date %}
-                                        {{ email.birth_date|date:"d/m/Y" }}
-                                    {% else %}
-                                        -
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {% if email.gender == "Chọn Giới tính" or not email.gender %}
-                                        -
-                                    {% else %}
-                                        {{ email.gender }}
-                                    {% endif %}
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+                <form id="bulk-email-form">
+                    <div class="table-responsive">
+                        <table class="table table-borderless table-hover text-center align-middle" id="email-table">
+                            <thead>
+                                <tr>
+                                    <th class="bulk-col d-none text-center">
+                                        <input type="checkbox" class="form-check-input" id="check-all-emails" title="Chọn tất cả" onchange="toggleAllEmails(this)">
+                                    </th>
+                                    {% sort_th 'name' "Họ tên" %}
+                                    {% sort_th 'phone' "Điện thoại" %}
+                                    {% sort_th 'email' "Email" %}
+                                    {% sort_th 'birth_date' "Ngày sinh" %}
+                                    {% sort_th 'gender' "Giới tính" %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for email in page_obj_email %}
+                                <tr>
+                                    <td class="bulk-col d-none text-center">
+                                        {% if email.email %}
+                                        <input type="checkbox" name="recipients" value="{{ email.email }}" class="form-check-input email-checkbox" onchange="onEmailCheckChange()">
+                                        {% else %}
+                                        <input type="checkbox" class="form-check-input" disabled title="Chưa có email.">
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ email.name }}</td>
+                                    <td>
+                                        {% if email.phone %}
+                                            <a href="tel:{{ email.phone }}">{{ email.phone }}</a>
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if email.email %}
+                                            <a href="mailto:{{ email.email }}">{{ email.email }}</a>
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if email.birth_date %}
+                                            {{ email.birth_date|date:"d/m/Y" }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if email.gender == "Chọn Giới tính" or not email.gender %}
+                                            -
+                                        {% else %}
+                                            {{ email.gender }}
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
     {% include 'quanly/pagination.html' with page_obj=page_obj_email %}
+
+    <script>
+    window.enableEmailBulkMode = function() {
+        const btnToggle = document.getElementById('btn-toggle-email-bulk');
+        const toolbar = document.getElementById('email-bulk-toolbar');
+        const manual = document.getElementById('btn-send-email-manual');
+        const bulkCols = document.querySelectorAll('#email-table .bulk-col');
+        if (btnToggle) btnToggle.classList.add('d-none');
+        if (manual) manual.classList.add('d-none');
+        if (toolbar) {
+            toolbar.classList.remove('d-none');
+            toolbar.classList.add('d-inline-flex');
+        }
+        bulkCols.forEach(col => col.classList.remove('d-none'));
+        window.onEmailCheckChange();
+    };
+
+    window.disableEmailBulkMode = function() {
+        const btnToggle = document.getElementById('btn-toggle-email-bulk');
+        const toolbar = document.getElementById('email-bulk-toolbar');
+        const manual = document.getElementById('btn-send-email-manual');
+        const bulkCols = document.querySelectorAll('#email-table .bulk-col');
+        const checkAll = document.getElementById('check-all-emails');
+        const checkboxes = document.querySelectorAll('.email-checkbox');
+        if (btnToggle) btnToggle.classList.remove('d-none');
+        if (manual) manual.classList.remove('d-none');
+        if (toolbar) {
+            toolbar.classList.add('d-none');
+            toolbar.classList.remove('d-inline-flex');
+        }
+        bulkCols.forEach(col => col.classList.add('d-none'));
+        if (checkAll) {
+            checkAll.checked = false;
+            checkAll.indeterminate = false;
+        }
+        checkboxes.forEach(cb => {
+            cb.checked = false;
+            cb.closest('tr')?.classList.remove('row-selected');
+        });
+        window.onEmailCheckChange();
+    };
+
+    window.toggleAllEmails = function(master) {
+        document.querySelectorAll('.email-checkbox').forEach(cb => {
+            cb.checked = master.checked;
+            const tr = cb.closest('tr');
+            if (tr) tr.classList.toggle('row-selected', master.checked);
+        });
+        window.onEmailCheckChange();
+    };
+
+    window.onEmailCheckChange = function() {
+        const checkboxes = document.querySelectorAll('.email-checkbox');
+        const checked = document.querySelectorAll('.email-checkbox:checked');
+        const count = checked.length;
+        const btnSend = document.getElementById('btn-email-bulk-send');
+        const countSpan = document.getElementById('email-bulk-count');
+        const checkAll = document.getElementById('check-all-emails');
+        if (countSpan) countSpan.textContent = count;
+        if (btnSend) btnSend.disabled = count === 0;
+        if (checkAll && checkboxes.length > 0) {
+            checkAll.checked = count === checkboxes.length;
+            checkAll.indeterminate = count > 0 && count < checkboxes.length;
+        }
+        checkboxes.forEach(cb => {
+            const tr = cb.closest('tr');
+            if (tr) tr.classList.toggle('row-selected', cb.checked);
+        });
+    };
+
+    if (!window._emailBulkRowClickAttached) {
+        window._emailBulkRowClickAttached = true;
+        document.addEventListener('click', function(e) {
+            const tr = e.target.closest('#email-table tbody tr');
+            if (!tr) return;
+            const toolbar = document.getElementById('email-bulk-toolbar');
+            if (!toolbar || toolbar.classList.contains('d-none')) return;
+            if (e.target.closest('a, button, input[type="checkbox"]')) return;
+            const cb = tr.querySelector('.email-checkbox');
+            if (!cb) return;
+            cb.checked = !cb.checked;
+            window.onEmailCheckChange();
+        });
+    }
+    </script>
 </div>

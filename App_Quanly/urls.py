@@ -1,19 +1,16 @@
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import views
+from . import agent_views, views
 
 
 app_name = 'quanly'
 
 urlpatterns = [
-   path('quanly/', RedirectView.as_view(pattern_name='quanly:dashboard', permanent=False), name='legacy_dashboard_redirect'),
+   path('quanly/', RedirectView.as_view(pattern_name='quanly:post_view', permanent=False), name='legacy_dashboard_redirect'),
    path('quanly/<path:remaining>', RedirectView.as_view(url='/quan-ly/%(remaining)s', permanent=False, query_string=True), name='legacy_quanly_redirect'),
 
-   path('quan-ly/', views.dashboard, name='dashboard'),
-   # path('quan-ly/', views.post_view, name='dashboard'),
-   path('quan-ly/thang-nay/', views.dashboard, name='dashboard_thangnay'),
-   path('quan-ly/toan-thoi-gian/', views.fulltime, name='fulltime'),
+   path('quan-ly/', RedirectView.as_view(pattern_name='quanly:post_view', permanent=False), name='dashboard'),
    path('quan-ly/thong-tin-tai-khoan/', views.profile_quanly, name='profile_quanly'),
 
    ############# Product, Category #############
@@ -106,8 +103,10 @@ urlpatterns = [
 
    ############# Contact #############
    path('quan-ly/lien-he/', views.contact_view, name='contact_view'),
+   path('quan-ly/lien-he/badge/', views.contact_badge, name='contact_badge'),
    path('quan-ly/lien-he/danh-sach/', views.contact_list, name='contact_list'),
    path('quan-ly/lien-he/xoa/<int:id>/', views.delete_contact, name='delete_contact'),
+   path('quan-ly/lien-he/xoa-hang-loat/', views.bulk_delete_contacts, name='bulk_delete_contacts'),
 
    ############# Email #############
    path('quan-ly/email/', views.email_view, name='email_view'),
@@ -121,7 +120,22 @@ urlpatterns = [
    path('quan-ly/phuong-thuc-thanh-toan/xoa/<int:id>/', views.delete_paymentmethod, name='delete_paymentmethod'),
    path('quan-ly/phuong-thuc-thanh-toan/sua/<int:id>/', views.edit_paymentmethod, name='edit_paymentmethod'),
 
+   ############# Agent / API #############
+   path('quan-ly/agent-api/', agent_views.agent_view, name='agent_view'),
+   path('quan-ly/agent-api/agent/', agent_views.agent_list, name='agent_list'),
+   path('quan-ly/agent-api/agent/them/', agent_views.agent_create, name='agent_create'),
+   path('quan-ly/agent-api/agent/<int:id>/quyen/', agent_views.agent_edit, name='agent_edit'),
+   path('quan-ly/agent-api/agent/<int:id>/<slug:action>/', agent_views.agent_action, name='agent_action'),
+   path('quan-ly/agent-api/cho-duyet/', agent_views.agent_pending_list, name='agent_pending_list'),
+   path('quan-ly/agent-api/xuat-ban/<slug:kind>/<int:id>/', agent_views.agent_publish, name='agent_publish'),
+   path('quan-ly/agent-api/nhat-ky/', agent_views.agent_log_list, name='agent_log_list'),
+
    ############# View #############
    path('quan-ly/truy-cap/', views.view_view, name='view_view'),
    path('quan-ly/truy-cap/danh-sach/', views.view_list, name='view_list'),
+   path('quan-ly/truy-cap/chan-ip/nhap/', views.block_ip_form, name='block_ip_form'),
+   path('quan-ly/truy-cap/chan-ip/', views.block_ip, name='block_ip'),
+   path('quan-ly/truy-cap/bo-chan-ip/', views.unblock_ip, name='unblock_ip'),
+   path('quan-ly/truy-cap/bo-chan-ip/nhap/', views.unblock_ip_form, name='unblock_ip_form'),
+   path('quan-ly/truy-cap/ip/', views.ip_detail, name='ip_detail'),
 ]

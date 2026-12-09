@@ -25,6 +25,7 @@ class BlogSeoTests(TestCase):
             title='Cách chọn phần mềm bán hàng cho quán cafe',
             subject=self.subject,
             description='Hướng dẫn chọn phần mềm "POS" phù hợp. ' * 10,
+            status=Post.Status.PUBLISHED,
         )
 
     def get(self, path):
@@ -79,7 +80,8 @@ class BlogAuthorTests(TestCase):
 
     def test_blank_or_legacy_author_shows_brand(self):
         for value in ('', 'eApp Blog'):
-            post = Post.objects.create(title=f'Bài {value or "trống"}', subject=self.subject, author=value)
+            post = Post.objects.create(title=f'Bài {value or "trống"}', subject=self.subject, author=value,
+                                       status=Post.Status.PUBLISHED)
             content, article = self._article_ld(post)
             self.assertEqual(article['author']['@type'], 'Organization')
             self.assertEqual(article['author']['name'], 'Đội ngũ eApp.vn')
@@ -88,7 +90,8 @@ class BlogAuthorTests(TestCase):
             self.assertIn('class="article-author"', content)
 
     def test_named_author_stays_person(self):
-        post = Post.objects.create(title='Bài có tên người', subject=self.subject, author='Nguyễn Văn A')
+        post = Post.objects.create(title='Bài có tên người', subject=self.subject, author='Nguyễn Văn A',
+                                   status=Post.Status.PUBLISHED)
         content, article = self._article_ld(post)
         self.assertEqual(article['author'], {'@type': 'Person', 'name': 'Nguyễn Văn A'})
         self.assertNotIn('class="article-author"', content)

@@ -29,7 +29,7 @@
                         <p class="feature-card__desc d-none d-md-block">{{ hero_main.description|truncatechars:150 }}</p>
                         <div class="feature-card__meta">
                             <span><i class="bi bi-person me-1"></i>{{ hero_main.author_name }}</span>
-                            <span><i class="bi bi-calendar3 me-1"></i>{{ hero_main.display_at|date:'d-m-Y' }}</span>
+                            <span><i class="bi bi-calendar3 me-1"></i>{{ hero_main.published_at|date:'d-m-Y' }}</span>
                         </div>
                     </div>
                 </article>
@@ -50,7 +50,7 @@
                                 <h2 class="feature-card__title feature-card__title--sm">{{ post.title }}</h2>
                             </a>
                             <div class="feature-card__meta">
-                                <span><i class="bi bi-calendar3 me-1"></i>{{ post.display_at|date:'d-m-Y' }}</span>
+                                <span><i class="bi bi-calendar3 me-1"></i>{{ post.published_at|date:'d-m-Y' }}</span>
                             </div>
                         </div>
                     </article>
@@ -109,7 +109,7 @@
                             {% if post.subject %}
                                 <a {% include 'partials/href_subject.html' %} class="pill-link">{{ post.subject.title }}</a>
                             {% endif %}
-                            <span><i class="bi bi-calendar3 me-1"></i>{{ post.display_at|date:'d-m-Y' }}</span>
+                            <span><i class="bi bi-calendar3 me-1"></i>{{ post.published_at|date:'d-m-Y' }}</span>
                         </div>
                         <a {% include 'partials/href_post.html' %} class="text-decoration-none">
                             <h3 class="post-card__title">{{ post.title }}</h3>
@@ -169,7 +169,7 @@
                     </a>
                     <div class="post-card__body">
                         <div class="post-card__meta">
-                            <span><i class="bi bi-calendar3 me-1"></i>{{ post.display_at|date:'d-m-Y' }}</span>
+                            <span><i class="bi bi-calendar3 me-1"></i>{{ post.published_at|date:'d-m-Y' }}</span>
                         </div>
                         <a {% include 'partials/href_post.html' %} class="text-decoration-none">
                             <h3 class="post-card__title">{{ post.title }}</h3>

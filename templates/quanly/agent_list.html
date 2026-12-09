@@ -1,0 +1,98 @@
+{% load i18n %}
+<div id="agent-list-container">
+    <div class="col-12">
+        <div class="card recent-sales overflow-auto">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <h5 class="card-title">{% translate "Agent" %}</h5>
+                    <a type="button" class="card-title" hx-get="{% url 'quanly:agent_create' %}" hx-target="#dialog">
+                        <i class="bi bi-plus-circle"></i> {% translate "Thêm agent" %}
+                    </a>
+                </div>
+
+                {% if rows %}
+                <div class="table-responsive">
+                    <table class="table table-borderless table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>{% translate "Agent" %}</th>
+                                <th>{% translate "Quyền" %}</th>
+                                <th>{% translate "Token" %}</th>
+                                <th>{% translate "Hoạt động" %}</th>
+                                <th class="text-end">{% translate "Thao tác" %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                            {% with agent=row.agent token=row.token %}
+                            <tr id="agent-{{ agent.id }}" class="{% if not agent.is_active %}text-muted{% endif %}">
+                                <td>
+                                    <b>{{ agent.username }}</b>
+                                    {% if not agent.is_active %}<span class="badge bg-secondary ms-1">{% translate "Đã khoá" %}</span>{% endif %}
+                                </td>
+                                <td>
+                                    {% for cap in row.capabilities %}
+                                        <span class="badge {% if cap.permission %}bg-danger-subtle text-danger-emphasis{% else %}bg-primary-subtle text-primary-emphasis{% endif %} me-1 mb-1">{{ cap.label }}</span>
+                                    {% empty %}
+                                        <span class="text-muted small">{% translate "Chưa có quyền" %}</span>
+                                    {% endfor %}
+                                </td>
+                                <td class="small">
+                                    {% if token %}
+                                        <span class="text-success"><i class="bi bi-key-fill"></i> {% translate "Có" %}</span>
+                                        <div class="text-muted">{{ token.created|date:"H:i d-m-Y" }}</div>
+                                    {% else %}
+                                        <span class="text-muted"><i class="bi bi-key"></i> {% translate "Chưa có" %}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small">
+                                    {% if agent.last_seen %}
+                                        {{ agent.last_seen|date:"H:i d-m-Y" }}
+                                        <div class="text-muted">{% blocktranslate count n=agent.calls_7d|default:0 %}{{ n }} lần ghi / 7 ngày{% plural %}{{ n }} lần ghi / 7 ngày{% endblocktranslate %}</div>
+                                    {% else %}
+                                        <span class="text-muted">{% translate "Chưa dùng" %}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a role="button" class="link-primary me-2" title="{% translate 'Sửa quyền' %}"
+                                       hx-get="{% url 'quanly:agent_edit' agent.id %}" hx-target="#dialog">
+                                        <i class="bi bi-shield-lock"></i>
+                                    </a>
+                                    <a role="button" class="link-primary me-2" title="{% translate 'Cấp token mới' %}"
+                                       hx-get="{% url 'quanly:agent_action' agent.id 'rotate' %}" hx-target="#dialog">
+                                        <i class="bi bi-arrow-repeat"></i>
+                                    </a>
+                                    {% if token %}
+                                    <a role="button" class="link-warning me-2" title="{% translate 'Thu hồi token' %}"
+                                       hx-get="{% url 'quanly:agent_action' agent.id 'revoke' %}" hx-target="#dialog">
+                                        <i class="bi bi-key"></i>
+                                    </a>
+                                    {% endif %}
+                                    {% if agent.is_active %}
+                                    <a role="button" class="link-danger" title="{% translate 'Khoá agent' %}"
+                                       hx-get="{% url 'quanly:agent_action' agent.id 'deactivate' %}" hx-target="#dialog">
+                                        <i class="bi bi-lock"></i>
+                                    </a>
+                                    {% else %}
+                                    <a role="button" class="link-success" title="{% translate 'Mở khoá agent' %}"
+                                       hx-get="{% url 'quanly:agent_action' agent.id 'activate' %}" hx-target="#dialog">
+                                        <i class="bi bi-unlock"></i>
+                                    </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endwith %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">
+                    {% translate "Chưa có agent nào." %}
+                    {% translate "Bấm “Thêm agent” để tạo tài khoản và token cho bot đầu tiên." %}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,30 @@
+<form class="modal-content" method="post" action="{% url 'quanly:unblock_ip' %}"
+    hx-post="{% url 'quanly:unblock_ip' %}"
+    hx-target="#dialog"
+    hx-swap="innerHTML"
+    hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    <div class="modal-header">
+        <h5 class="modal-title">Bỏ chặn IP</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+    </div>
+    <div class="modal-body">
+        {% if blocked %}
+        <p>Bỏ chặn <b>{{ ip }}</b>? IP này sẽ truy cập website bình thường trở lại.</p>
+        <div class="access-meta">
+            {{ blocked.get_source_display }} · chặn lúc {{ blocked.created_at|date:"H:i d-m-Y" }}
+            {% if blocked.expires_at %} · hết hạn {{ blocked.expires_at|date:"H:i d-m-Y" }}{% endif %}
+            {% if blocked.note %}<br>{{ blocked.note }}{% endif %}
+        </div>
+        {% else %}
+        <p>{% if ip %}<b>{{ ip }}</b> hiện không bị chặn.{% else %}IP không hợp lệ.{% endif %}</p>
+        {% endif %}
+        <input type="hidden" name="ip" value="{{ ip|default:'' }}">
+        <input type="hidden" name="che_do" value="{{ che_do }}">
+        <input type="hidden" name="page" value="{{ page }}">
+        <input type="hidden" name="modal" value="1">
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+        {% if blocked %}<button type="submit" class="btn btn-primary">Bỏ chặn</button>{% endif %}
+    </div>
+</form>

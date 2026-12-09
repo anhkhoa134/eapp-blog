@@ -1,30 +1,168 @@
-<div id="view-list-container">
+{% load custom_tags %}
+<div id="view-list-container"
+    hx-trigger="listChange from:body"
+    hx-get="{% url 'quanly:view_list' %}?{{ filtered_query_params }}&page={{ page_obj.number }}"
+    hx-target="this"
+    hx-swap="outerHTML">
     <div class="col-12">
         <div class="card recent-sales overflow-auto">
             <div class="card-body">
                 <div class="d-flex justify-content-between">
-                    <h5 class="card-title">Truy cập</h5>
+                    <div class="view-mode-switch" role="group" aria-label="Chế độ xem truy cập">
+                        <a class="view-mode-switch__btn{% if che_do == 'binh-thuong' %} is-active{% endif %}"
+                            href="{% url 'quanly:view_view' %}?che_do=binh-thuong"
+                            hx-get="{% url 'quanly:view_list' %}?che_do=binh-thuong"
+                            hx-target="#view-list-container"
+                            hx-swap="outerHTML"
+                            hx-push-url="{% url 'quanly:view_view' %}?che_do=binh-thuong">
+                            Bình thường
+                        </a>
+                        <a class="view-mode-switch__btn{% if che_do == 'bat-thuong' %} is-active{% endif %}"
+                            href="{% url 'quanly:view_view' %}?che_do=bat-thuong"
+                            hx-get="{% url 'quanly:view_list' %}?che_do=bat-thuong"
+                            hx-target="#view-list-container"
+                            hx-swap="outerHTML"
+                            hx-push-url="{% url 'quanly:view_view' %}?che_do=bat-thuong">
+                            Bất thường
+                            {% if suspicious_count %}
+                            <span class="view-mode-switch__count">{{ suspicious_count }}</span>
+                            {% endif %}
+                        </a>
+                        <a class="view-mode-switch__btn{% if che_do == 'da-chan' %} is-active{% endif %}"
+                            href="{% url 'quanly:view_view' %}?che_do=da-chan"
+                            hx-get="{% url 'quanly:view_list' %}?che_do=da-chan"
+                            hx-target="#view-list-container"
+                            hx-swap="outerHTML"
+                            hx-push-url="{% url 'quanly:view_view' %}?che_do=da-chan">
+                            Đã chặn
+                            {% if blocked_count %}
+                            <span class="view-mode-switch__count">{{ blocked_count }}</span>
+                            {% endif %}
+                        </a>
+                    </div>
+                    <button type="button" class="card-title"
+                        hx-get="{% url 'quanly:block_ip_form' %}?che_do={{ che_do }}&amp;page={{ page_obj.number }}"
+                        hx-target="#dialog"
+                        hx-swap="innerHTML">
+                        <i class="bi bi-ban"></i> Chặn IP
+                    </button>
                 </div>
+                <div class="access-meta mb-2"><i class="bi bi-shield-check"></i> Chặn tự động: {{ auto_block_rule }}. Bấm vào IP để xem thống kê.</div>
                 <div class="table-responsive">
                     <table class="table table-borderless table-hover text-center align-middle">
+                        {% if che_do == 'bat-thuong' %}
                         <thead>
                             <tr>
-                                <th>URL</th>
-                                <th>Số lượt truy cập</th>
+                                {% sort_th 'created_at' "Thời điểm" 'access-nowrap' %}
+                                {% sort_th 'ip_address' "IP" 'access-nowrap' %}
+                                {% sort_th 'method' "Phương thức" 'access-nowrap' %}
+                                {% sort_th 'path' "Đường dẫn" 'access-path' %}
+                                {% sort_th 'reason' "Lý do" %}
+                                <th class="access-nowrap">Chặn IP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for access in page_obj_view %}
+                            <tr>
+                                <td class="access-nowrap">{{ access.created_at|date:"H:i d-m-Y" }}</td>
+                                <td class="access-nowrap">
+                                    {% if access.ip_address %}
+                                    <a href="#" class="access-ip-link"
+                                        hx-get="{% url 'quanly:ip_detail' %}?ip={{ access.ip_address|urlencode }}&amp;che_do={{ che_do }}&amp;page={{ page_obj.number }}"
+                                        hx-target="#dialog" hx-swap="innerHTML">{{ access.ip_address }}</a>
+                                    {% else %}
+                                    <div>Không rõ</div>
+                                    {% endif %}
+                                </td>
+                                <td class="access-nowrap">{{ access.method|default:"—" }}</td>
+                                <td class="access-path">
+                                    {{ access.path }}
+                                    {% if access.user_agent %}
+                                    <div class="access-meta">{{ access.user_agent|truncatechars:90 }}</div>
+                                    {% endif %}
+                                </td>
+                                <td><span class="badge access-reason access-reason--{{ access.reason }}">{{ access.get_reason_display }}</span></td>
+                                <td class="access-nowrap">
+                                    {% if not access.ip_address %}
+                                    —
+                                    {% elif access.ip_address in protected_ips %}
+                                    <span class="access-meta">Không chặn IP này</span>
+                                    {% elif access.ip_address in blocked_ips %}
+                                    <button type="button" class="access-ip-btn access-ip-btn--release"
+                                        hx-get="{% url 'quanly:unblock_ip_form' %}?ip={{ access.ip_address|urlencode }}&amp;che_do={{ che_do }}&amp;page={{ page_obj.number }}"
+                                        hx-target="#dialog" hx-swap="innerHTML">Bỏ chặn</button>
+                                    {% else %}
+                                    <button type="button" class="access-ip-btn access-ip-btn--action"
+                                        hx-get="{% url 'quanly:block_ip_form' %}?ip={{ access.ip_address|urlencode }}&amp;che_do={{ che_do }}&amp;page={{ page_obj.number }}"
+                                        hx-target="#dialog" hx-swap="innerHTML">Chặn</button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6">Chưa có lượt truy cập bất thường.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        {% elif che_do == 'da-chan' %}
+                        <thead>
+                            <tr>
+                                {% sort_th 'ip_address' "IP" 'access-nowrap' %}
+                                {% sort_th 'source' "Loại" %}
+                                {% sort_th 'note' "Ghi chú" 'access-path' %}
+                                {% sort_th 'created_at' "Chặn lúc" 'access-nowrap' %}
+                                {% sort_th 'expires_at' "Hết hạn" 'access-nowrap' %}
+                                <th>Bỏ chặn</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for blocked in page_obj_view %}
+                            <tr>
+                                <td class="access-nowrap">
+                                    <a href="#" class="access-ip-link"
+                                        hx-get="{% url 'quanly:ip_detail' %}?ip={{ blocked.ip_address|urlencode }}&amp;che_do={{ che_do }}&amp;page={{ page_obj.number }}"
+                                        hx-target="#dialog" hx-swap="innerHTML">{{ blocked.ip_address }}</a>
+                                </td>
+                                <td><span class="badge access-reason{% if blocked.source == 'manual' %} access-reason--honey_admin{% else %} access-reason--user_agent{% endif %}">{{ blocked.get_source_display }}</span></td>
+                                <td class="access-path">{{ blocked.note|default:"—" }}</td>
+                                <td class="access-nowrap">{{ blocked.created_at|date:"H:i d-m-Y" }}</td>
+                                <td class="access-nowrap">{% if blocked.expires_at %}{{ blocked.expires_at|date:"H:i d-m-Y" }}{% else %}Không hết hạn{% endif %}</td>
+                                <td>
+                                    <button type="button" class="access-ip-btn access-ip-btn--release"
+                                        hx-get="{% url 'quanly:unblock_ip_form' %}?ip={{ blocked.ip_address|urlencode }}&amp;che_do={{ che_do }}&amp;page={{ page_obj.number }}"
+                                        hx-target="#dialog" hx-swap="innerHTML">Bỏ chặn</button>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6">Chưa chặn IP nào.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        {% else %}
+                        <thead>
+                            <tr>
+                                {% sort_th 'path' "URL" 'access-path' %}
+                                {% sort_th 'view_count' "Số lượt truy cập" %}
                             </tr>
                         </thead>
                         <tbody>
                             {% for page_view in page_obj_view %}
                             <tr>
-                                <td>{{ page_view.path }}</td>
+                                <td class="access-path">{{ page_view.path }}</td>
                                 <td>{{ page_view.view_count }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="2">Chưa có lượt truy cập.</td>
                             </tr>
                             {% endfor %}
                         </tbody>
+                        {% endif %}
                     </table>
                 </div>
             </div>
         </div>
     </div>
-    {% include 'quanly/pagination.html' with page_obj=page_obj_view %}
+    {% include 'quanly/pagination.html' with page_obj=page_obj %}
 </div>
