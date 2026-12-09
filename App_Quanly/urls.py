@@ -123,4 +123,9 @@ urlpatterns = [
    ############# View #############
    path('quan-ly/truy-cap/', views.view_view, name='view_view'),
    path('quan-ly/truy-cap/danh-sach/', views.view_list, name='view_list'),
+   path('quan-ly/truy-cap/chan-ip/nhap/', views.block_ip_form, name='block_ip_form'),
+   path('quan-ly/truy-cap/chan-ip/', views.block_ip, name='block_ip'),
+   path('quan-ly/truy-cap/bo-chan-ip/', views.unblock_ip, name='unblock_ip'),
+   path('quan-ly/truy-cap/bo-chan-ip/nhap/', views.unblock_ip_form, name='unblock_ip_form'),
+   path('quan-ly/truy-cap/ip/', views.ip_detail, name='ip_detail'),
 ]

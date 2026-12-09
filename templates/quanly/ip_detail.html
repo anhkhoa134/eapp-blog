@@ -1,0 +1,70 @@
+<div class="modal-content ip-detail-modal">
+    <div class="modal-header">
+        <h5 class="modal-title">
+            IP <b>{{ ip }}</b>
+            {% if blocked %}
+            <span class="badge access-reason{% if blocked.source == 'manual' %} access-reason--honey_admin{% else %} access-reason--user_agent{% endif %} ms-1">Đang chặn · {{ blocked.get_source_display }}</span>
+            {% endif %}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+    </div>
+
+    <div class="modal-body">
+        <div class="ip-stat-grid">
+            <div class="ip-stat"><div class="ip-stat__label">Trang bình thường</div><div class="ip-stat__value">{{ normal_count }}</div></div>
+            <div class="ip-stat ip-stat--danger"><div class="ip-stat__label">Bất thường</div><div class="ip-stat__value">{{ suspicious_count }}</div></div>
+            <div class="ip-stat"><div class="ip-stat__label">Bất thường 24 giờ</div><div class="ip-stat__value">{{ suspicious_24h }}</div></div>
+            <div class="ip-stat"><div class="ip-stat__label">Bất thường 7 ngày</div><div class="ip-stat__value">{{ suspicious_7d }}</div></div>
+        </div>
+
+        <table class="table table-borderless table-sm ip-stat-table">
+            <tr><th>Lần đầu thấy</th><td>{{ first_seen|date:"H:i:s d-m-Y"|default:"—" }}</td></tr>
+            <tr><th>Lần cuối thấy</th><td>{{ last_seen|date:"H:i:s d-m-Y"|default:"—" }}</td></tr>
+            <tr><th>Trong khoảng</th><td>{{ span|default:"—" }}</td></tr>
+            <tr><th>Lý do bất thường</th><td>{% for label, total in reasons %}{{ label }}: {{ total }}{% if not forloop.last %} · {% endif %}{% endfor %}</td></tr>
+            {% if stat.last_path %}<tr><th>Trang gần nhất</th><td class="access-path">{{ stat.last_path }}</td></tr>{% endif %}
+            {% if stat.last_user_agent %}<tr><th>User-Agent</th><td class="access-path"><span class="access-meta">{{ stat.last_user_agent }}</span></td></tr>{% endif %}
+            {% if blocked %}
+            <tr><th>Chặn</th><td>
+                {{ blocked.created_at|date:"H:i d-m-Y" }} ·
+                {% if blocked.expires_at %}hết hạn {{ blocked.expires_at|date:"H:i d-m-Y" }}{% else %}không hết hạn{% endif %}
+                {% if blocked.note %}<div class="access-meta">{{ blocked.note }}</div>{% endif %}
+            </td></tr>
+            {% endif %}
+        </table>
+        <div class="access-meta">Số lượt bình thường đếm từ khi bật thống kê theo IP. Bất thường giữ 90 ngày.</div>
+
+        {% if recent_suspicious %}
+        <h6 class="mt-3 mb-2">Request bất thường gần nhất</h6>
+        <div class="table-responsive ip-stat-recent">
+            <table class="table table-sm table-borderless align-middle mb-0">
+                <tbody>
+                    {% for access in recent_suspicious %}
+                    <tr>
+                        <td class="access-nowrap"><span class="access-meta">{{ access.created_at|date:"H:i:s d-m-Y" }}</span></td>
+                        <td class="access-nowrap">{{ access.method }}</td>
+                        <td class="access-path">{{ access.path }}</td>
+                        <td><span class="badge access-reason access-reason--{{ access.reason }}">{{ access.get_reason_display }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="modal-footer">
+        {% if blocked %}
+        <button type="button" class="btn btn-primary"
+            hx-get="{% url 'quanly:unblock_ip_form' %}?ip={{ ip|urlencode }}&amp;che_do={{ che_do }}&amp;page={{ page }}"
+            hx-target="#dialog" hx-swap="innerHTML">Bỏ chặn</button>
+        {% elif refusal %}
+        <span class="access-meta">{{ refusal }}</span>
+        {% else %}
+        <button type="button" class="btn btn-danger"
+            hx-get="{% url 'quanly:block_ip_form' %}?ip={{ ip|urlencode }}&amp;che_do={{ che_do }}&amp;page={{ page }}"
+            hx-target="#dialog" hx-swap="innerHTML">Chặn IP này</button>
+        {% endif %}
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+    </div>
+</div>

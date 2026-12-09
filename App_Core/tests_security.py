@@ -1,5 +1,5 @@
 """Kiểm tra SecurityMiddleware: mở SEO/agent, vẫn chặn path/scanner tấn công."""
-from django.test import SimpleTestCase, RequestFactory, override_settings
+from django.test import TestCase, RequestFactory, override_settings
 
 from App_Core.middleware import SecurityMiddleware, _is_attack_user_agent
 
@@ -10,7 +10,7 @@ def _ok(_request):
 
 
 @override_settings(ROOT_URLCONF='Project.urls')
-class SecurityMiddlewareUserAgentTests(SimpleTestCase):
+class SecurityMiddlewareUserAgentTests(TestCase):
     def setUp(self):
         self.factory = RequestFactory()
         self.middleware = SecurityMiddleware(_ok)

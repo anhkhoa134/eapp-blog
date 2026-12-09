@@ -1,0 +1,25 @@
+<form class="modal-content" method="post" action="{% url 'quanly:block_ip' %}"
+    hx-post="{% url 'quanly:block_ip' %}"
+    hx-target="#dialog"
+    hx-swap="innerHTML"
+    hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    <div class="modal-header">
+        <h5 class="modal-title">{% if ip %}Chặn IP {{ ip }}?{% else %}Chặn IP{% endif %}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+    </div>
+    <div class="modal-body">
+        <label class="form-label" for="block-ip-input">Địa chỉ IP</label>
+        <input class="form-control" id="block-ip-input" name="ip" value="{{ ip }}" placeholder="203.0.113.10" autocomplete="off" {% if not ip %}autofocus{% endif %} required>
+        {% if error %}
+        <div class="access-form-error">{{ error }}</div>
+        {% endif %}
+        <div class="access-meta">Chặn thủ công không hết hạn. Mọi request từ IP này nhận lỗi 403.</div>
+        <input type="hidden" name="che_do" value="{{ che_do }}">
+        <input type="hidden" name="page" value="{{ page }}">
+        <input type="hidden" name="modal" value="1">
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+        <button type="submit" class="btn btn-danger">Chặn</button>
+    </div>
+</form>

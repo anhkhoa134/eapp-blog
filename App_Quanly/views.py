@@ -5,7 +5,7 @@ import os
 import shutil
 import zipfile
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta as _timedelta
 from calendar import month_name
 from heapq import nlargest, nsmallest
 from urllib.parse import urlencode
@@ -33,14 +33,23 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 from templated_email import send_templated_mail
 
 from App_Account.models import Checkout_info, Profile
 from App_Core.constants import LIMIT_PRODUCT_OR_POST, MAX_UPLOAD_SIZE, excluded_usernames
-from App_Core.middleware import generate_response, get_directory_size
+from App_Core.middleware import (
+    auto_block_settings,
+    client_ip,
+    generate_response,
+    get_directory_size,
+    is_loopback_ip,
+    is_protected_ip,
+    mark_admin_ip,
+    normalize_ip,
+)
 from App_Core.model_utils import compress_image
-from App_Core.models import Contact, PageView
+from App_Core.models import BlockedIP, Contact, IPStat, PageView, SuspiciousAccess
 from App_Post.filters import PostFilter
 from App_Post.forms import ContentForm, PostForm, PostPhotoForm, SubSubjectForm, SubjectForm
 from App_Post.models import Comment, Post, PostContent, PostPhoto, Reply, SubSubject, Subject
@@ -112,7 +121,7 @@ excluded_users_filter = ~Q(username__in=excluded_usernames) & ~Q(username__start
 
 from django.db.models.functions import TruncMonth
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta as _timedelta
 
 
 @quanly_required
@@ -2318,36 +2327,238 @@ def edit_paymentmethod(request, id):
     })
         
 ############# View #############
+ACCESS_MODE_NORMAL = 'binh-thuong'
+ACCESS_MODE_SUSPICIOUS = 'bat-thuong'
+ACCESS_MODE_BLOCKED = 'da-chan'
+ACCESS_MODES = {ACCESS_MODE_NORMAL, ACCESS_MODE_SUSPICIOUS, ACCESS_MODE_BLOCKED}
+
+
+def _access_mode(request):
+    mode = request.POST.get('che_do') or request.GET.get('che_do') or ACCESS_MODE_NORMAL
+    if mode not in ACCESS_MODES:
+        return ACCESS_MODE_NORMAL
+    return mode
+
+
+def _access_page(request):
+    return request.POST.get('page') or request.GET.get('page') or 1
+
+
+def _ip_refusal(request, ip):
+    """Lý do không được chặn IP này, hoặc None."""
+    if not ip:
+        return 'IP không hợp lệ.'
+    if ip == client_ip(request) or is_loopback_ip(ip):
+        return 'Không chặn IP đang dùng để quản lý.'
+    if is_protected_ip(ip):
+        return 'Không chặn IP máy chủ.'
+    return None
+
+
+def _duration_vi(start, end):
+    """'3 ngày 4 giờ', '2 giờ 15 phút', '12 phút', 'dưới 1 phút'."""
+    if not start or not end or end <= start:
+        return ''
+    minutes = int((end - start).total_seconds() // 60)
+    days, minutes = divmod(minutes, 1440)
+    hours, minutes = divmod(minutes, 60)
+    if days:
+        return f'{days} ngày {hours} giờ' if hours else f'{days} ngày'
+    if hours:
+        return f'{hours} giờ {minutes} phút' if minutes else f'{hours} giờ'
+    return f'{minutes} phút' if minutes else 'dưới 1 phút'
+
+
+def _modal_done(message, message_type='bg-success'):
+    """Phản hồi rỗng cho modal: đóng modal, làm mới danh sách, hiện toast thông báo."""
+    response = HttpResponse(status=204)
+    response['HX-Trigger'] = json.dumps({
+        'showMessage': {'message': message, 'type': message_type},
+        'listChange': None,
+    })
+    return response
+
+
+def _render_access_list(request, message=None, message_type='bg-success'):
+    che_do = _access_mode(request)
+    current_ip = client_ip(request)
+    mark_admin_ip(current_ip)
+    if che_do == ACCESS_MODE_SUSPICIOUS:
+        SuspiciousAccess.objects.filter(is_read=False).update(is_read=True)
+    BlockedIP.objects.filter(expires_at__lt=timezone.now()).delete()
+    suspicious_count = SuspiciousAccess.objects.filter(is_read=False).count()
+    blocked_ips = set(BlockedIP.objects.values_list('ip_address', flat=True))
+    protected_ips = {'127.0.0.1', '::1'}
+    if current_ip:
+        protected_ips.add(current_ip)
+
+    if che_do == ACCESS_MODE_SUSPICIOUS:
+        rows = SuspiciousAccess.objects.all()
+        columns = {
+            'created_at': Col('created_at', kind='date'),
+            'ip_address': Col('ip_address'),
+            'method': Col('method'),
+            'path': Col('path'),
+            'reason': Col('reason', kind='choice'),
+        }
+    elif che_do == ACCESS_MODE_BLOCKED:
+        rows = BlockedIP.objects.all()
+        columns = {
+            'ip_address': Col('ip_address'),
+            'source': Col('source', kind='choice'),
+            'note': Col('note'),
+            'created_at': Col('created_at', kind='date'),
+            'expires_at': Col('expires_at', kind='date'),
+        }
+    else:
+        rows = PageView.objects.all().order_by('-view_count')
+        columns = {
+            'path': Col('path'),
+            'view_count': Col('view_count', kind='number', desc_first=True),
+        }
+    rows, table_sort = sort_table(request, rows, columns)
+
+    paginator = Paginator(rows, 10)
+    page_obj = paginator.get_page(_access_page(request))
+    elided_page_range = paginator.get_elided_page_range(number=page_obj.number, on_each_side=2, on_ends=1)
+    protected_ips |= {
+        row.ip_address for row in page_obj
+        if getattr(row, 'ip_address', None) and is_protected_ip(row.ip_address)
+    }
+    threshold, window_minutes, days = auto_block_settings()
+
+    response = render(request, 'quanly/view_list.html', {
+        'che_do': che_do,
+        'suspicious_count': suspicious_count,
+        'blocked_count': len(blocked_ips),
+        'blocked_ips': blocked_ips,
+        'protected_ips': protected_ips,
+        'current_ip': current_ip,
+        'auto_block_rule': f'{threshold} lượt bất thường / {window_minutes} phút → chặn {days} ngày',
+        'table_sort': table_sort,
+        'page_obj_view': page_obj,
+        'page_obj': page_obj,
+        'elided_page_range': elided_page_range,
+        'filtered_query_params': urlencode({'che_do': che_do, **({'sort': request.GET['sort']} if table_sort['key'] else {})}),
+        'URL_name': reverse('quanly:view_list'),
+        'target_container_id': '#view-list-container',
+    })
+    if message:
+        response['HX-Trigger'] = json.dumps({
+            'showMessage': {'message': message, 'type': message_type},
+        })
+    return response
+
+
 @quanly_required
 def view_view(request):
-    return render(request, 'quanly/view_view.html', {})
+    mark_admin_ip(client_ip(request))
+    return render(request, 'quanly/view_view.html', {
+        'che_do': _access_mode(request),
+    })
+
 
 @quanly_required
 def view_list(request):
-    # Lấy tất cả các trang và số lượt truy cập
-    page_views = PageView.objects.all().order_by('-view_count')
-    page_views, table_sort = sort_table(request, page_views, {
-        'path': Col('path'),
-        'view_count': Col('view_count', kind='number'),
+    return _render_access_list(request)
+
+
+@quanly_required
+@require_GET
+def ip_detail(request):
+    """Modal thống kê một IP: số lượt bình thường / bất thường, khoảng thời gian, các request bất thường gần nhất."""
+    ip = normalize_ip(request.GET.get('ip'))
+    if not ip:
+        return HttpResponse('IP không hợp lệ.', status=400)
+    now = timezone.now()
+    stat = IPStat.objects.filter(ip_address=ip).first()
+    suspicious = SuspiciousAccess.objects.filter(ip_address=ip)
+    first_suspicious = suspicious.order_by('created_at').values_list('created_at', flat=True).first()
+    last_suspicious = suspicious.order_by('-created_at').values_list('created_at', flat=True).first()
+    seen = [t for t in (stat and stat.first_seen, stat and stat.last_seen, first_suspicious, last_suspicious) if t]
+    first_seen, last_seen = (min(seen), max(seen)) if seen else (None, None)
+    by_reason = {row['reason']: row['total'] for row in suspicious.values('reason').annotate(total=Count('id'))}
+    return render(request, 'quanly/ip_detail.html', {
+        'ip': ip,
+        'stat': stat,
+        'normal_count': stat.normal_count if stat else 0,
+        'suspicious_count': suspicious.count(),
+        'suspicious_24h': suspicious.filter(created_at__gte=now - _timedelta(hours=24)).count(),
+        'suspicious_7d': suspicious.filter(created_at__gte=now - _timedelta(days=7)).count(),
+        'reasons': [(label, by_reason.get(code, 0)) for code, label in SuspiciousAccess.REASON_CHOICES],
+        'first_seen': first_seen,
+        'last_seen': last_seen,
+        'span': _duration_vi(first_seen, last_seen),
+        'recent_suspicious': suspicious[:15],
+        'blocked': BlockedIP.active().filter(ip_address=ip).first(),
+        'refusal': _ip_refusal(request, ip),
+        'che_do': _access_mode(request),
+        'page': _access_page(request),
     })
 
-    paginator = Paginator(page_views, 10)  # Show 10 views per page.
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
-    elided_page_range = paginator.get_elided_page_range(number=page_obj.number, on_each_side=2, on_ends=1)
 
-    filtered_query_params = query_params_without_page(request)
+def _block_ip_modal(request, ip='', error=''):
+    return render(request, 'quanly/block_ip_form.html', {
+        'che_do': _access_mode(request),
+        'page': _access_page(request),
+        'ip': ip,
+        'error': error,
+    })
 
-    context = {
-        'table_sort': table_sort,
-        'page_obj_view': page_obj,
-        'elided_page_range': elided_page_range,
-        'filtered_query_params': filtered_query_params,
 
-        'URL_name': reverse('quanly:view_list'),
-        'target_container_id': '#view-list-container',
-    }
+@quanly_required
+@require_GET
+def block_ip_form(request):
+    """Modal Chặn IP: trống (nút Chặn IP) hoặc điền sẵn IP (nút Chặn trên dòng / trong modal thống kê)."""
+    return _block_ip_modal(request, normalize_ip(request.GET.get('ip')) or '')
 
-    if request.headers.get('HX-Request'):
-        return render(request, 'quanly/view_list.html', context)
-    return render(request, 'quanly/view_list.html', context)
+
+@quanly_required
+@require_POST
+def block_ip(request):
+    raw_ip = (request.POST.get('ip') or '').strip()
+    ip = normalize_ip(raw_ip)
+    from_modal = request.POST.get('modal') == '1'
+    error = _ip_refusal(request, ip)
+    if error:
+        if from_modal:
+            return _block_ip_modal(request, raw_ip, error)
+        return _render_access_list(request, error, 'bg-danger')
+
+    latest = SuspiciousAccess.objects.filter(ip_address=ip).first()
+    note = ''
+    if latest:
+        note = f'{latest.get_reason_display()} · {latest.path}'[:255]
+    BlockedIP.objects.update_or_create(ip_address=ip, defaults={
+        'note': note, 'source': BlockedIP.SOURCE_MANUAL, 'expires_at': None,
+    })
+    if from_modal:
+        return _modal_done(f'Đã chặn {ip}.')
+    return _render_access_list(request, f'Đã chặn {ip}.')
+
+
+@quanly_required
+@require_GET
+def unblock_ip_form(request):
+    ip = normalize_ip(request.GET.get('ip'))
+    return render(request, 'quanly/unblock_ip_form.html', {
+        'ip': ip,
+        'blocked': BlockedIP.objects.filter(ip_address=ip).first() if ip else None,
+        'che_do': _access_mode(request),
+        'page': _access_page(request),
+    })
+
+
+@quanly_required
+@require_POST
+def unblock_ip(request):
+    ip = normalize_ip(request.POST.get('ip'))
+    from_modal = request.POST.get('modal') == '1'
+    if not ip:
+        message, message_type = 'IP không hợp lệ.', 'bg-danger'
+    else:
+        deleted, _ = BlockedIP.objects.filter(ip_address=ip).delete()
+        message, message_type = (f'Đã bỏ chặn {ip}.', 'bg-success') if deleted else ('IP này chưa bị chặn.', 'bg-danger')
+    if from_modal:
+        return _modal_done(message, message_type)
+    return _render_access_list(request, message, message_type)

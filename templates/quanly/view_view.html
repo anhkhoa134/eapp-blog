@@ -10,7 +10,7 @@
     <section class="section dashboard">
         <div class="row"
             hx-trigger="load, listChange from:body"
-            hx-get="{% url 'quanly:view_list' %}"
+            hx-get="{% url 'quanly:view_list' %}?che_do={{ che_do }}"
             hx-target="this">
         </div>
     </section>

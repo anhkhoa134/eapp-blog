@@ -4,7 +4,8 @@ from django.test import TestCase
 from django.urls import reverse
 
 from App_Account.models import Profile
-from App_Core.models import Contact, PageView
+from App_Core.middleware import SecurityMiddleware
+from App_Core.models import BlockedIP, Contact, IPStat, PageView, SuspiciousAccess
 from App_Post.models import Comment, Post, PostContent, Subject, SubSubject
 
 
@@ -150,3 +151,76 @@ class QuanlyBlogTests(TestCase):
         self.profile.refresh_from_db()
         self.assertEqual(self.user.email, 'admin-new@example.com')
         self.assertEqual(self.profile.fullname, 'Admin Blog')
+
+    def test_access_view_modes_ip_detail_and_block_unblock(self):
+        SuspiciousAccess.objects.create(
+            path='/wp-login.php',
+            method='GET',
+            ip_address='203.0.113.50',
+            user_agent='sqlmap/1.7',
+            reason=SuspiciousAccess.REASON_PATH,
+            is_read=False,
+        )
+
+        # Normal mode
+        resp_normal = self.client.get(reverse('quanly:view_list'))
+        self.assertEqual(resp_normal.status_code, 200)
+        self.assertContains(resp_normal, 'Bình thường')
+        self.assertContains(resp_normal, 'Bất thường')
+        self.assertContains(resp_normal, 'Đã chặn')
+
+        # Suspicious mode
+        resp_sus = self.client.get(f"{reverse('quanly:view_list')}?che_do=bat-thuong")
+        self.assertEqual(resp_sus.status_code, 200)
+        self.assertContains(resp_sus, '203.0.113.50')
+
+        # IP detail modal
+        resp_detail = self.client.get(f"{reverse('quanly:ip_detail')}?ip=203.0.113.50")
+        self.assertEqual(resp_detail.status_code, 200)
+        self.assertContains(resp_detail, '203.0.113.50')
+
+        # Block IP form & POST
+        resp_block_form = self.client.get(f"{reverse('quanly:block_ip_form')}?ip=203.0.113.50")
+        self.assertEqual(resp_block_form.status_code, 200)
+
+        resp_block = self.client.post(reverse('quanly:block_ip'), {
+            'ip': '203.0.113.50',
+            'modal': '1',
+        })
+        self.assertEqual(resp_block.status_code, 204)
+        self.assertTrue(BlockedIP.objects.filter(ip_address='203.0.113.50').exists())
+
+        # Blocked mode
+        resp_blocked = self.client.get(f"{reverse('quanly:view_list')}?che_do=da-chan")
+        self.assertEqual(resp_blocked.status_code, 200)
+        self.assertContains(resp_blocked, '203.0.113.50')
+
+        # Blocked IP gets 403 on public request
+        blocked_resp = self.client.get('/', REMOTE_ADDR='203.0.113.50')
+        self.assertEqual(blocked_resp.status_code, 403)
+
+        # Unblock IP form & POST
+        resp_unblock_form = self.client.get(f"{reverse('quanly:unblock_ip_form')}?ip=203.0.113.50")
+        self.assertEqual(resp_unblock_form.status_code, 200)
+
+        resp_unblock = self.client.post(reverse('quanly:unblock_ip'), {
+            'ip': '203.0.113.50',
+            'modal': '1',
+        })
+        self.assertEqual(resp_unblock.status_code, 204)
+        self.assertFalse(BlockedIP.objects.filter(ip_address='203.0.113.50').exists())
+
+    def test_block_ip_refuses_loopback_and_admin_ip(self):
+        resp = self.client.post(reverse('quanly:block_ip'), {
+            'ip': '127.0.0.1',
+            'modal': '1',
+        })
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Không chặn IP đang dùng để quản lý.')
+        self.assertFalse(BlockedIP.objects.filter(ip_address='127.0.0.1').exists())
+
+    def test_auto_block_after_threshold(self):
+        for i in range(5):
+            self.client.get(f'/wp-admin/test-{i}.php', REMOTE_ADDR='198.51.100.77')
+        self.assertTrue(BlockedIP.objects.filter(ip_address='198.51.100.77', source=BlockedIP.SOURCE_AUTO).exists())
+        self.assertTrue(IPStat.objects.filter(ip_address='198.51.100.77', suspicious_count__gte=5).exists())
