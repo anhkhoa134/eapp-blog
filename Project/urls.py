@@ -7,7 +7,6 @@ from django.contrib.sitemaps.views import sitemap
 from App_Core import views as core_views
 from App_Core.sitemap import StaticViewSitemap, PostSitemap, SubjectSitemap, SubSubjectSitemap
 
-# Sitemap Product/Category tạm bỏ — site hiện chỉ dùng Post, sẽ tính sau
 sitemaps = {
     'static': StaticViewSitemap,
     'posts': PostSitemap,
@@ -23,7 +22,6 @@ urlpatterns = [
     
     path('', include('App_Core.urls', namespace='core')),
     path('', include('App_Account.urls', namespace='account')),
-    path('', include('App_Product.urls', namespace='product')),
     path('', include('App_Post.urls', namespace='post')),
     path('', include('App_Quanly.urls', namespace='quanly')),
    

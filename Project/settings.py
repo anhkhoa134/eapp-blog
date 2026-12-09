@@ -67,7 +67,6 @@ INSTALLED_APPS = [
     
     'App_Core',
     'App_Account',
-    'App_Product',
     'App_Post',
     'App_Quanly',
 

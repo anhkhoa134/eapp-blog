@@ -83,7 +83,6 @@ ALLOWED_STATIC_PATTERNS: list[str] = [
 DOMAIN_APPS: tuple[str, ...] = (
     "App_Core",
     "App_Account",
-    "App_Product",
     "App_Post",
     "App_Quanly",
 )
@@ -91,7 +90,6 @@ DOMAIN_APPS: tuple[str, ...] = (
 RUNTIME_SCAN_ROOTS: tuple[str, ...] = (
     "App_Core",
     "App_Account",
-    "App_Product",
     "App_Post",
     "App_Quanly",
     "Project",
@@ -229,18 +227,15 @@ def cmd_debug(args: argparse.Namespace) -> int:
         log("📊 Checking models data...")
         try:
             from App_Post.models import Post, Subject
-            from App_Product.models import Category, Product
 
             for model, name in [
-                (Category, "Categories"),
-                (Product, "Products"),
                 (Subject, "Subjects"),
                 (Post, "Posts"),
             ]:
                 try:
                     count = model.objects.count()
                     log(f"   - {name}: {count} records")
-                    if count == 0 and name in ("Categories", "Products"):
+                    if count == 0 and name == "Posts":
                         log(f"WARNING: No {name.lower()} found", "WARNING")
                 except Exception as exc:
                     log(f"Failed to count {name}: {exc}", "ERROR")
@@ -515,11 +510,8 @@ def cmd_server(_args: argparse.Namespace) -> int:
         info("Checking database data...")
         try:
             from App_Post.models import Post, Subject
-            from App_Product.models import Category, Product
 
             for model, name in [
-                (Category, "Categories"),
-                (Product, "Products"),
                 (Subject, "Subjects"),
                 (Post, "Posts"),
             ]:
