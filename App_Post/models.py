@@ -199,6 +199,17 @@ class Post(models.Model):
         ordering = ('-id', )
         permissions = [('publish_post', 'Có thể xuất bản bài viết')]
 
+    @property
+    def author_is_brand(self):
+        """SEO-12: không ghi tên người thì bài đứng tên thương hiệu eApp.vn."""
+        from App_Core.constants import BLOG_AUTHOR_BRAND_ALIASES
+        return (self.author or '').strip().lower() in BLOG_AUTHOR_BRAND_ALIASES
+
+    @property
+    def author_name(self):
+        from App_Core.constants import BLOG_AUTHOR_NAME
+        return BLOG_AUTHOR_NAME if self.author_is_brand else self.author.strip()
+
     def __str__(self):
         return self.title
 
