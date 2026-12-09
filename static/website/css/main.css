@@ -1839,6 +1839,39 @@ input[type="number"] {
 	margin-right: auto;
 }
 
+/*
+ * Post callout: framed blockquote in article body (CKEditor .ck-content).
+ * Matches the beige box + brown left border on leanhkhoa.com.
+ * Old posts have no <em>; italic comes from CSS, while <strong> stays upright.
+ * --serif is not defined on this site; Georgia/Times is the same system stack
+ * leanhkhoa uses, without importing a webfont.
+ */
+.article-card .ck-content blockquote {
+	margin: 24px 0;
+	padding: 12px 22px;
+	border-left: 3px solid #b57b56;
+	background: #efece2;
+	font-family: Georgia, "Times New Roman", serif;
+	font-size: 20px;
+	font-style: italic;
+}
+
+.article-card .ck-content blockquote p {
+	margin: 0;
+}
+
+.article-card .ck-content blockquote strong,
+.article-card .ck-content blockquote b {
+	font-style: normal;
+}
+
+@media (max-width: 767.98px) {
+	.article-card .ck-content blockquote {
+		font-size: 18px;
+		padding: 10px 16px;
+	}
+}
+
 .related-item {
 	display: grid;
 	grid-template-columns: 72px minmax(0, 1fr);
