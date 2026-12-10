@@ -1,5 +1,5 @@
 /*
- * Khối nội dung rich text: khối code, hộp callout, video nhúng.
+ * Khối nội dung rich text: khối code, hộp callout, video nhúng, bảng biểu.
  * Dùng chung cho editor CKEditor (import từ editor_styles.css) và trang ngoài
  * (post_detail, product_detail). Chỉ áp dụng trong .ck-content.
  */
@@ -130,6 +130,49 @@
     width: 100%;
     height: 100%;
     border: 0;
+}
+
+/* ---------------------------------------------------------------- table */
+.ck-content figure.table {
+    margin: 1.25rem 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.ck-content table,
+.rich-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0;
+    font-size: .95rem;
+    line-height: 1.6;
+    background: #fff;
+}
+
+.ck-content figure.table > table {
+    margin: 0;
+}
+
+.ck-content th,
+.ck-content td,
+.rich-content th,
+.rich-content td {
+    border: 1px solid var(--pt-border, #e2e8f0);
+    padding: .65rem .85rem;
+    text-align: left;
+    vertical-align: top;
+}
+
+.ck-content thead th,
+.rich-content thead th {
+    background: var(--pt-surface, #f8fafc);
+    color: var(--pt-dark, #0f172a);
+    font-weight: 600;
+}
+
+.ck-content tbody tr:nth-child(even),
+.rich-content tbody tr:nth-child(even) {
+    background: #fafbfc;
 }
 
 /* ---------------------------------------------------------------- mục lục bài viết */
