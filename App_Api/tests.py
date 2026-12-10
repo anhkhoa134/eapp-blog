@@ -231,19 +231,17 @@ class ApiSchemaDocsTests(TestCase):
         call_command('spectacular', '--validate', '--fail-on-warn', stdout=out, stderr=StringIO())
         self.assertIn('/api/v1/me/', out.getvalue())
 
-    def test_schema_requires_auth(self):
-        self.assertEqual(APIClient().get(reverse('api:schema')).status_code, 401)
-        user, token = make_agent()
-        client = APIClient()
-        client.credentials(HTTP_AUTHORIZATION=f'Token {token}')
-        response = client.get(reverse('api:schema'), {'format': 'json'})
-        self.assertEqual(response.status_code, 200)
-        self.assertIn('/api/v1/me/', response.json()['paths'])
-
-    def test_docs_redirects_anonymous_to_login(self):
-        response = self.client.get(reverse('api:docs'))
-        self.assertEqual(response.status_code, 302)
-        self.assertIn('/dang-nhap/', response['Location'])
+    def test_schema_and_docs_are_public_for_agents(self):
+        """Agent chưa có token vẫn đọc được tài liệu API (curl, ChatGPT-User); gọi API vẫn cần token (10/12/2026)."""
+        for ua in ('curl/8.0', 'Mozilla/5.0 (compatible; ChatGPT-User/1.0; +https://openai.com/bot)'):
+            with self.subTest(ua=ua):
+                schema = APIClient().get(reverse('api:schema'), {'format': 'json'}, HTTP_USER_AGENT=ua)
+                self.assertEqual(schema.status_code, 200)
+                self.assertIn('/api/v1/me/', schema.json()['paths'])
+                docs = self.client.get(reverse('api:docs'), HTTP_USER_AGENT=ua)
+                self.assertEqual(docs.status_code, 200)
+                self.assertContains(docs, 'swagger')
+        self.assertEqual(APIClient().get('/api/v1/me/', HTTP_USER_AGENT='curl/8.0').status_code, 401)
 
     def test_docs_for_logged_in_user(self):
         User.objects.create_user(username='quanly', password='secret-test')

@@ -10,8 +10,8 @@ Code nằm ở app `App_Api`. Mọi URL có prefix `/api/v1/`.
 | Method | Path | Mô tả |
 |---|---|---|
 | GET | `/api/v1/me/` | Kiểm tra token: username, group, danh sách quyền |
-| GET | `/api/v1/schema/` | OpenAPI 3 (YAML; thêm `?format=json` để lấy JSON). Cần token hoặc đăng nhập |
-| GET | `/api/v1/docs/` | Swagger UI. Chỉ mở được khi đã đăng nhập website |
+| GET | `/api/v1/schema/` | OpenAPI 3 (YAML; thêm `?format=json` để lấy JSON). Công khai từ 10/12/2026 |
+| GET | `/api/v1/docs/` | Swagger UI. Công khai từ 10/12/2026 để agent đọc trước khi có token; nút **Authorize** nhập `Token <key>` để thử. Gọi API vẫn cần token |
 
 Endpoint theo nhóm:
 - Blog (chủ đề, bài nháp, nội dung, ảnh, xuất bản/hẹn giờ): [9b_rest_api_blog.md](9b_rest_api_blog.md)

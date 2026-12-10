@@ -580,7 +580,8 @@ SPECTACULAR_SETTINGS = {
     'DESCRIPTION': 'API cho agent viết bài và trả lời bình luận. Xem docs/features/9_rest_api.md.',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
-    'SERVE_PERMISSIONS': ['rest_framework.permissions.IsAuthenticated'],
+    # Schema + Swagger công khai cho agent đọc (10/12/2026); endpoint vẫn cần token.
+    'SERVE_PERMISSIONS': ['rest_framework.permissions.AllowAny'],
     'SCHEMA_PATH_PREFIX': r'/api/v1',
     'COMPONENT_SPLIT_REQUEST': True,
 }
