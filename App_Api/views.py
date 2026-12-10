@@ -1,4 +1,3 @@
-from django.contrib.auth.decorators import login_required
 from drf_spectacular.utils import extend_schema
 from drf_spectacular.views import SpectacularSwaggerView
 from rest_framework.response import Response
@@ -25,5 +24,6 @@ class MeView(APIView):
         return Response(MeSerializer(data).data)
 
 
-# Swagger UI chỉ cho người đã đăng nhập: chưa đăng nhập thì chuyển tới trang đăng nhập thay vì trả JSON 401.
-docs_view = login_required(SpectacularSwaggerView.as_view(url_name='api:schema'))
+# Swagger UI và schema mở công khai để agent đọc được trước khi có token (10/12/2026). Chỉ lộ danh sách
+# endpoint; gọi API vẫn cần token và quyền như cũ.
+docs_view = SpectacularSwaggerView.as_view(url_name='api:schema')
