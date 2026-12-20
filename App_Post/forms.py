@@ -59,7 +59,7 @@ class PostForm(forms.ModelForm):
 
     class Meta:
         model = Post
-        fields = ['subject', 'subsubject', 'title', 'description', 'image',
+        fields = ['subject', 'subsubject', 'title', 'seo_title', 'description', 'image',
             'featured',
             # 'price', 'address',
             'status', 'published_at',
@@ -70,6 +70,7 @@ class PostForm(forms.ModelForm):
             'subsubject': forms.Select(attrs={'class': 'form-control', 'id': 'subsubject', 'data-searchable': 'true'}),
 
             'title':forms.TextInput(INPUT_ATTRS),
+            'seo_title': forms.TextInput({**INPUT_ATTRS, 'maxlength': 70, 'placeholder': 'Để trống = dùng tiêu đề bài'}),
             # 'price':forms.TextInput(INPUT_ATTRS),
             'address':forms.TextInput(INPUT_ATTRS),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
@@ -88,6 +89,7 @@ class PostForm(forms.ModelForm):
             'subject': 'Tên chủ đề',
             'subsubject': 'Tên chủ đề phụ',
             'title': 'Tên tiêu đề',
+            'seo_title': 'Tiêu đề SEO (≤ 60 ký tự)',
             # 'price': 'Giá',
             # 'address': 'Địa chỉ',
             'description': 'Mô tả ngắn',

@@ -64,3 +64,38 @@ class BlogSeoTests(TestCase):
         body = resp.content.decode()
         self.assertIn(self.post.title, body)
         self.assertIn('https://eapp.vn/app/', body)
+
+
+@override_settings(STORAGES=PLAIN_STORAGES, SECURE_PROXY_SSL_HEADER=('HTTP_X_FORWARDED_PROTO', 'https'))
+class BlogTitleLengthTests(TestCase):
+    """SEO-06 (QA 16/12/2026): thẻ <title> bài viết không vượt 60 ký tự khi đã có tiêu đề SEO."""
+
+    def setUp(self):
+        self.subject = Subject.objects.create(title='Giải pháp cho doanh nghiệp')
+
+    def _title(self, post):
+        content = self.client.get(post.get_absolute_url()).content.decode()
+        return html.unescape(re.search(r'<title>(.*?)</title>', content, re.S).group(1).strip()), content
+
+    def test_short_title_keeps_brand_suffix(self):
+        post = Post.objects.create(title='Chọn máy POS cho quán', subject=self.subject, status=Post.Status.PUBLISHED)
+        title, _ = self._title(post)
+        self.assertEqual(title, 'Chọn máy POS cho quán | eApp Blog')
+
+    def test_seo_title_replaces_long_title_and_drops_suffix_when_needed(self):
+        post = Post.objects.create(
+            title='Thiết kế landing page chuyển đổi cao cho dịch vụ và cửa hàng nhỏ năm 2026: Cấu trúc 7 khối',
+            seo_title='Landing page chuyển đổi cao: cấu trúc 7 khối cho shop nhỏ',
+            subject=self.subject, status=Post.Status.PUBLISHED,
+        )
+        title, content = self._title(post)
+        self.assertEqual(title, 'Landing page chuyển đổi cao: cấu trúc 7 khối cho shop nhỏ')
+        self.assertLessEqual(len(title), 60)
+        self.assertIn('<meta property="og:title" content="Landing page chuyển đổi cao: cấu trúc 7 khối cho shop nhỏ">', content)
+        # H1 vẫn giữ tiêu đề đầy đủ
+        self.assertIn(post.title, html.unescape(content))
+
+    def test_long_title_without_seo_title_drops_suffix(self):
+        post = Post.objects.create(title='A' * 80, subject=self.subject, status=Post.Status.PUBLISHED)
+        title, _ = self._title(post)
+        self.assertEqual(title, 'A' * 80)
