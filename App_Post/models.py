@@ -172,6 +172,11 @@ class Post(models.Model):
     # slug = AutoSlugField(populate_from='title', unique=True)
     slug = models.SlugField(max_length=255, unique=True, blank=True, null=True)
     description = models.TextField(default='', blank=True, null=True)
+    # SEO-06: tiêu đề ngắn cho thẻ <title>/og:title khi tiêu đề bài (H1) quá dài. Để trống = dùng title.
+    seo_title = models.CharField(
+        max_length=70, default='', blank=True,
+        help_text='Tiêu đề hiện trên Google (nên ≤ 60 ký tự). Để trống thì dùng tiêu đề bài.',
+    )
     author = models.CharField(max_length=50, default='', blank=True, null=True)
     is_sale = models.BooleanField(default=False)
     featured = models.BooleanField(default=False)
@@ -198,6 +203,35 @@ class Post(models.Model):
         verbose_name_plural = 'Post'
         ordering = ('-id', )
         permissions = [('publish_post', 'Có thể xuất bản bài viết')]
+
+    # Hậu tố thương hiệu chỉ thêm khi tổng độ dài thẻ <title> còn ≤ 60 ký tự (SEO-06).
+    TITLE_SUFFIX = ' | eApp Blog'
+    TITLE_MAX = 60
+
+    # SEO-11 (quyết định 21/12/2026): bài dưới 400 từ không cho lập chỉ mục và không vào sitemap.
+    THIN_WORDS = 400
+
+    @property
+    def word_count(self):
+        from django.utils.html import strip_tags
+        import html as _html
+        content = getattr(self, 'postcontent', None)
+        text = _html.unescape(strip_tags(getattr(content, 'content', '') or ''))
+        return len(text.split())
+
+    @property
+    def is_thin(self):
+        return self.word_count < self.THIN_WORDS
+
+    @property
+    def page_title(self):
+        return (self.seo_title or '').strip() or self.title
+
+    @property
+    def page_title_suffix(self):
+        if len(self.page_title) + len(self.TITLE_SUFFIX) <= self.TITLE_MAX:
+            return self.TITLE_SUFFIX
+        return ''
 
     @property
     def author_is_brand(self):

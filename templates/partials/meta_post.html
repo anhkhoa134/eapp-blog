@@ -4,11 +4,11 @@
 <meta name="description" content="{% if post.description %}{{ post.description|striptags|truncatechars:155 }}{% else %}{{ post.title }} - Tin tức từ eApp Blog.{% endif %}">
 <meta name="keywords" content="{% if post.subject %}{{ post.subject.title }}, {% endif %}{% if post.subsubject %}{{ post.subsubject.title }}, {% endif %}{{ post.title }}, eApp Blog, tin tức công nghệ">
 <meta name="author" content="{{ post.author_name }}">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="{% if post.is_thin %}noindex, follow{% else %}index, follow{% endif %}">
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="article">
-<meta property="og:title" content="{{ post.title }} | eApp Blog">
+<meta property="og:title" content="{{ post.page_title }}">
 <meta property="og:description" content="{{ post.description|striptags|truncatechars:155 }}">
 <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
 <meta property="og:site_name" content="eApp Blog">
@@ -22,7 +22,7 @@
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{{ post.title }} | eApp Blog">
+<meta name="twitter:title" content="{{ post.page_title }}">
 <meta name="twitter:description" content="{{ post.description|striptags|truncatechars:155 }}">
 <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{{ post.get_thumbnail }}">
 

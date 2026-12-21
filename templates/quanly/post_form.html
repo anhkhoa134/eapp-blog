@@ -31,6 +31,12 @@
                 {{ post_form.title.errors }}
             </div>
             <div class="admin-modal-form-field admin-modal-form-field--full">
+                {{ post_form.seo_title.label_tag }}
+                {{ post_form.seo_title }}
+                <div class="form-text">{{ post_form.seo_title.help_text }}</div>
+                {{ post_form.seo_title.errors }}
+            </div>
+            <div class="admin-modal-form-field admin-modal-form-field--full">
                 {{ post_form.description.label_tag }}
                 {{ post_form.description }}
                 {{ post_form.description.errors }}

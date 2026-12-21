@@ -86,7 +86,7 @@ class PostSerializer(serializers.ModelSerializer):
     class Meta:
         model = Post
         fields = [
-            'id', 'external_id', 'slug', 'title', 'description',
+            'id', 'external_id', 'slug', 'title', 'seo_title', 'description',
             'status', 'state', 'published_at', 'featured', 'author',
             'subject', 'subsubject', 'image', 'thumbnail', 'photos',
             'url', 'preview_url', 'created_at', 'updated_at',
@@ -130,6 +130,9 @@ class PostDetailSerializer(PostSerializer):
 class PostWriteSerializer(serializers.Serializer):
     """Tạo (luôn là nháp) / sửa metadata. Trạng thái đổi qua /publish/, /unpublish/."""
     title = serializers.CharField(max_length=255, help_text='Tiêu đề (bắt buộc khi tạo, không trùng).')
+    seo_title = serializers.CharField(
+        required=False, allow_blank=True, max_length=70,
+        help_text='Tiêu đề SEO cho thẻ <title> (nên ≤ 60 ký tự); để trống = dùng title.')
     description = serializers.CharField(required=False, allow_blank=True)
     subject_id = serializers.PrimaryKeyRelatedField(
         queryset=Subject.objects.all(), source='subject', help_text='Chủ đề, lấy từ GET /subjects/.')

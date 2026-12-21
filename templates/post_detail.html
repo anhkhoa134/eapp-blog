@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}{{ post.title }}{% endblock title %}
+{% block title %}{{ post.page_title }}{% endblock title %}{% block title_suffix %}{{ post.page_title_suffix }}{% endblock title_suffix %}
 
 {% block meta %}
 {% include 'partials/meta_post.html' %}
