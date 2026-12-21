@@ -99,3 +99,45 @@ class BlogTitleLengthTests(TestCase):
         post = Post.objects.create(title='A' * 80, subject=self.subject, status=Post.Status.PUBLISHED)
         title, _ = self._title(post)
         self.assertEqual(title, 'A' * 80)
+
+
+@override_settings(STORAGES=PLAIN_STORAGES, SECURE_PROXY_SSL_HEADER=('HTTP_X_FORWARDED_PROTO', 'https'))
+class ThinPostNoindexTests(TestCase):
+    """SEO-11 (quyết định 21/12/2026): bài dưới 400 từ có noindex và không vào sitemap."""
+
+    def setUp(self):
+        from App_Post.models import PostContent
+        self.subject = Subject.objects.create(title='Tin tức công nghệ')
+        self.thin = Post.objects.create(title='Bài ngắn', subject=self.subject, status=Post.Status.PUBLISHED)
+        PostContent.objects.update_or_create(post=self.thin, defaults={'content': '<p>' + 'chữ ' * 120 + '</p>'})
+        self.long = Post.objects.create(title='Bài dài', subject=self.subject, status=Post.Status.PUBLISHED)
+        PostContent.objects.update_or_create(post=self.long, defaults={'content': '<p>' + 'chữ ' * 450 + '</p>'})
+
+    def test_thin_post_is_noindex(self):
+        content = self.client.get(self.thin.get_absolute_url()).content.decode()
+        self.assertIn('<meta name="robots" content="noindex, follow">', content)
+
+    def test_long_post_is_indexed(self):
+        content = self.client.get(self.long.get_absolute_url()).content.decode()
+        self.assertIn('<meta name="robots" content="index, follow">', content)
+
+    def test_sitemap_skips_thin_post(self):
+        content = self.client.get('/sitemap.xml').content.decode()
+        self.assertIn(self.long.get_absolute_url(), content)
+        self.assertNotIn(self.thin.get_absolute_url(), content)
+
+
+class SeoTitleMigrationTests(TestCase):
+    def test_fill_only_empty_seo_titles(self):
+        import importlib
+        from django.apps import apps
+        mig = importlib.import_module('App_Post.migrations.0005_fill_seo_titles')
+        slug, title = next(iter(mig.SEO_TITLES.items()))
+        post = Post.objects.create(title='Bài landing page 7 khối')
+        Post.objects.filter(pk=post.pk).update(slug=slug)
+        kept = Post.objects.create(title='Bài Google Ads', seo_title='Tự đặt')
+        slug2 = list(mig.SEO_TITLES)[1]
+        Post.objects.filter(pk=kept.pk).update(slug=slug2)
+        mig.fill(apps, None)
+        self.assertEqual(Post.objects.get(pk=post.pk).seo_title, title)
+        self.assertEqual(Post.objects.get(pk=kept.pk).seo_title, 'Tự đặt')

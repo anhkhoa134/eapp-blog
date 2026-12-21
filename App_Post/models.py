@@ -208,6 +208,21 @@ class Post(models.Model):
     TITLE_SUFFIX = ' | eApp Blog'
     TITLE_MAX = 60
 
+    # SEO-11 (quyết định 21/12/2026): bài dưới 400 từ không cho lập chỉ mục và không vào sitemap.
+    THIN_WORDS = 400
+
+    @property
+    def word_count(self):
+        from django.utils.html import strip_tags
+        import html as _html
+        content = getattr(self, 'postcontent', None)
+        text = _html.unescape(strip_tags(getattr(content, 'content', '') or ''))
+        return len(text.split())
+
+    @property
+    def is_thin(self):
+        return self.word_count < self.THIN_WORDS
+
     @property
     def page_title(self):
         return (self.seo_title or '').strip() or self.title

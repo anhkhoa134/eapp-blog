@@ -4,7 +4,7 @@
 <meta name="description" content="{% if post.description %}{{ post.description|striptags|truncatechars:155 }}{% else %}{{ post.title }} - Tin tức từ eApp Blog.{% endif %}">
 <meta name="keywords" content="{% if post.subject %}{{ post.subject.title }}, {% endif %}{% if post.subsubject %}{{ post.subsubject.title }}, {% endif %}{{ post.title }}, eApp Blog, tin tức công nghệ">
 <meta name="author" content="{{ post.author|default:'eApp Blog' }}">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="{% if post.is_thin %}noindex, follow{% else %}index, follow{% endif %}">
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="article">

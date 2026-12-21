@@ -312,7 +312,8 @@ class PublishTests(BlogApiTestCase):
         self.assertEqual(self.publish(data['id'], client=self.client).status_code, 200)
 
     def test_draft_hidden_publish_shows_on_public_pages_and_sitemap(self):
-        data = self.create_post(title='Bài sắp đăng')
+        # Đủ 400 từ: bài mỏng bị loại khỏi sitemap (SEO-11).
+        data = self.create_post(title='Bài sắp đăng', content_html='<p>' + 'chữ ' * 450 + '</p>')
         post = Post.objects.get(pk=data['id'])
         guest = APIClient()
         self.assertEqual(guest.get(post.get_absolute_url()).status_code, 404)
