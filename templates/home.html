@@ -28,7 +28,7 @@
                         </a>
                         <p class="feature-card__desc d-none d-md-block">{{ hero_main.description|truncatechars:150 }}</p>
                         <div class="feature-card__meta">
-                            <span><i class="bi bi-person me-1"></i>{{ hero_main.author|default:'eApp Blog' }}</span>
+                            <span><i class="bi bi-person me-1"></i>{{ hero_main.author_name }}</span>
                             <span><i class="bi bi-calendar3 me-1"></i>{{ hero_main.published_at|date:'d-m-Y' }}</span>
                         </div>
                     </div>

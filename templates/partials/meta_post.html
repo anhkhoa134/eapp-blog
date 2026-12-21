@@ -3,7 +3,7 @@
 <!-- SEO Meta Tags -->
 <meta name="description" content="{% if post.description %}{{ post.description|striptags|truncatechars:155 }}{% else %}{{ post.title }} - Tin tức từ eApp Blog.{% endif %}">
 <meta name="keywords" content="{% if post.subject %}{{ post.subject.title }}, {% endif %}{% if post.subsubject %}{{ post.subsubject.title }}, {% endif %}{{ post.title }}, eApp Blog, tin tức công nghệ">
-<meta name="author" content="{{ post.author|default:'eApp Blog' }}">
+<meta name="author" content="{{ post.author_name }}">
 <meta name="robots" content="index, follow">
 
 <!-- Open Graph / Facebook -->
@@ -34,10 +34,15 @@
   "headline": "{{ post.title|escapejs }}",
   "description": "{{ post.description|striptags|truncatechars:155|escapejs }}",
   "image": "{{ request.scheme }}://{{ request.get_host }}{{ post.get_thumbnail }}",
-  "author": {
-    "@type": "{% if post.author %}Person{% else %}Organization{% endif %}",
-    "name": "{{ post.author|default:'eApp Blog'|escapejs }}"
-  },
+  "author": {% if post.author_is_brand %}{
+    "@type": "Organization",
+    "name": "{{ blog_author.name|escapejs }}",
+    "url": "{{ blog_author.url }}",
+    "description": "{{ blog_author.bio|escapejs }}"
+  }{% else %}{
+    "@type": "Person",
+    "name": "{{ post.author_name|escapejs }}"
+  }{% endif %},
   "publisher": {
     "@type": "Organization",
     "name": "eApp Blog",

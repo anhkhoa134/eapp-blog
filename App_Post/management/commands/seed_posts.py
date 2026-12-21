@@ -1775,7 +1775,7 @@ def seed_posts(force_images=True):
         post.subject = subject
         post.subsubject = subsubject
         post.description = post_data["description"]
-        post.author = "eApp Blog"
+        post.author = ""  # SEO-12: để trống = đứng tên thương hiệu "Đội ngũ eApp.vn"
         post.featured = post_data["featured"]
         post.is_sale = False
         post.price = None
