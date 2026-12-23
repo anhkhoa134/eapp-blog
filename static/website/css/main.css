@@ -3165,3 +3165,23 @@ input[type="number"] {
 	font-size: 0.9rem;
 	font-weight: 600;
 }
+
+/* Hỏi đáp trang chủ */
+.home-faq {
+	display: grid;
+	gap: 12px;
+}
+
+.home-faq details {
+	padding: 16px 20px;
+}
+
+.home-faq summary {
+	color: var(--pt-dark);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.home-faq p {
+	margin: 10px 0 0;
+}

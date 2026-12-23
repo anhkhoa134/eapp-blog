@@ -60,6 +60,23 @@ def custom_upload_function(request):
         return JsonResponse({'url': file_url})
     return JsonResponse({'error': 'Invalid request'}, status=400)
 
+# Hiện ở cuối trang chủ và trong JSON-LD FAQPage. Mỗi mục: câu hỏi, câu trả lời, liên kết (tên, địa chỉ) hoặc None.
+HOME_FAQ = [
+    ('eApp Blog viết về những gì?',
+     'eApp Blog chia sẻ tin tức công nghệ, mẹo mua sắm, hướng dẫn sử dụng thiết bị và giải pháp phần mềm cho cửa hàng, quán ăn, doanh nghiệp nhỏ.',
+     None),
+    ('Ai đứng sau eApp Blog?',
+     'eApp Blog do đội ngũ eApp.vn thực hiện. Góp ý hoặc báo thông tin chưa đúng, bạn gửi về admin@eapp.vn.',
+     ('Trang giới thiệu', '/gioi-thieu/')),
+    ('Phần mềm quản lý quán eApp FnB giá bao nhiêu?',
+     'eApp FnB có gói miễn phí vĩnh viễn cho 1 cửa hàng và tối đa 10 món. Gói trả phí từ 90.000đ mỗi tháng hoặc 990.000đ mỗi năm.',
+     ('Xem eApp FnB', 'https://eapp.vn/fnb/')),
+    ('Làm sao kiểm tra một website bán hàng trước khi mua?',
+     'Bạn tra tên miền trên hệ thống quản lý thương mại điện tử của Bộ Công Thương để xem website đã thông báo hoặc đăng ký chưa, rồi mới đặt hàng.',
+     ('online.gov.vn', 'https://online.gov.vn/')),
+]
+
+
 def home(request):
     try:
         # Chỉ bài đã xuất bản và tới giờ đăng (nháp/hẹn giờ không hiện ở trang chủ)
@@ -84,6 +101,8 @@ def home(request):
                                                     'posts_featured':posts_featured,
                                                     'hero_posts':hero_posts,
                                                     'latest_posts':latest_posts,
+                                                    'faq': HOME_FAQ,
+                                                    'last_post': posts.first(),
                                                     })
     except Exception:
         logger.exception("Home view error")
@@ -94,6 +113,7 @@ def home(request):
             'posts_featured': [],
             'hero_posts': [],
             'latest_posts': [],
+            'faq': HOME_FAQ,
         })
 
 def contact(request):

@@ -57,6 +57,17 @@ class BlogSeoTests(TestCase):
         self.assertIn('href="https://eapp.vn/price/"', content)
         self.assertNotIn('@gmail.com', content)
 
+    def test_home_faq_matches_structured_data(self):
+        content = self.get('/')
+        nodes = {n['@type']: n for d in _json_ld(content) for n in d.get('@graph', [d])}
+        self.assertEqual(nodes['CollectionPage']['dateModified'][:10], self.post.published_at.date().isoformat())
+        self.assertTrue(nodes['WebSite']['publisher']['sameAs'])
+        visible = html.unescape(content.split('home-faq')[1])
+        self.assertEqual(len(nodes['FAQPage']['mainEntity']), 4)
+        for item in nodes['FAQPage']['mainEntity']:
+            self.assertIn(item['name'], visible)
+            self.assertIn(item['acceptedAnswer']['text'], visible)
+
     def test_llms_txt_lists_posts(self):
         resp = self.client.get('/llms.txt')
         self.assertEqual(resp.status_code, 200)

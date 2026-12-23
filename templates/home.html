@@ -4,6 +4,25 @@
 
 {% block meta %}
 {% include 'partials/meta.html' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "name": "eApp Blog",
+      "url": "{{ request.scheme }}://{{ request.get_host }}/"{% if last_post %},
+      "dateModified": "{{ last_post.published_at|date:'c' }}"{% endif %}
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [{% for question, answer, link in faq %}
+        {"@type": "Question", "name": "{{ question|escapejs }}", "acceptedAnswer": {"@type": "Answer", "text": "{{ answer|escapejs }}"}}{% if not forloop.last %},{% endif %}{% endfor %}
+      ]
+    }
+  ]
+}
+</script>
 {% endblock meta %}
 
 
@@ -183,5 +202,21 @@
     {% endif %}
     {% endfor %}
     <!-- Posts by subject End -->
+
+    <!-- FAQ Start -->
+    <section class="container mt-5">
+        <div class="section-head">
+            <h2 class="section-title">Câu Hỏi Thường Gặp</h2>
+        </div>
+        <div class="home-faq">
+            {% for question, answer, link in faq %}
+            <details class="content-card">
+                <summary>{{ question }}</summary>
+                <p>{{ answer }}{% if link %} <a href="{{ link.1 }}">{{ link.0 }}</a>{% endif %}</p>
+            </details>
+            {% endfor %}
+        </div>
+    </section>
+    <!-- FAQ End -->
 
 {% endblock content %}
